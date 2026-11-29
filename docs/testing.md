@@ -20,15 +20,20 @@ tests/
 
 ## Running Tests
 
+From the repository root, use the locked Python 3.14 setup from the
+[quickstart](quickstart.md). The `dev` extra supplies pytest and pytest-cov.
+
 ```bash
+uv sync --locked --python 3.14 --extra dev
+
 # Full suite
-uv run pytest tests/ -v
+uv run --no-sync --python 3.14 pytest tests/ -v
 
 # Single subpackage
-uv run pytest tests/stats/ -v
+uv run --no-sync --python 3.14 pytest tests/stats/ -v
 
 # With coverage
-uv run pytest tests/ --cov=multi_time --cov-report=term-missing
+uv run --no-sync --python 3.14 pytest tests/ --cov=multi_time --cov-report=term-missing
 ```
 
 ## Fixtures (conftest.py)
