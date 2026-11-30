@@ -53,11 +53,12 @@ preds = run_forecast(auto, train, fh=30)
 
 ## Step 4: Machine Learning Reductions (scikit-learn)
 
-You can wrap standard scikit-learn regressors into explicit forecasters via `sktime.forecasting.sk_wrapper.make_reduction`:
+Wrap a scikit-learn regressor as a forecaster with
+`sktime.forecasting.compose.make_reduction`.
 
 ```python
 from sklearn.ensemble import RandomForestRegressor
-from sktime.forecasting.sk_wrapper import make_reduction
+from sktime.forecasting.compose import make_reduction
 
 # Create a reduction forecaster
 regressor = RandomForestRegressor(n_estimators=100)
