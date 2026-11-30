@@ -30,6 +30,7 @@ uv run python scripts/run_all.py -o output --log-level DEBUG
 uv run python scripts/run_synthetic.py --list
 
 # Daily series
+mkdir -p output
 uv run python scripts/run_synthetic.py --type daily --n 365 -o output/daily.csv
 
 # Configurable complex series
@@ -47,11 +48,11 @@ uv run python scripts/run_synthetic.py --type random_walk --n 200
 | `--n` | `365` | Number of observations |
 | `--start` | `2023-01-01` | Start date |
 | `--seed` | `42` | Random seed |
-| `--output` | `output/synthetic_<type>.csv` | Explicit CSV path. `--output-dir` controls the default directory. |
+| `--output` | `output/synthetic_<type>.csv` | An explicit CSV path needs an existing parent directory. Without `--output`, `--output-dir` selects the directory to create. |
 | `--trend` | `0.1` | Trend slope |
 | `--seasonal-period` | auto | Seasonal period |
 | `--seasonal-amplitude` | `0.0` | Seasonal amplitude |
-| `--noise-std` | `2.0` | Noise standard deviation |
+| `--noise-std` | `1.0` | Noise standard deviation |
 | `--gap-fraction` | `0.0` | Fraction of missing values |
 | `--outlier-fraction` | `0.0` | Fraction of outliers |
 
