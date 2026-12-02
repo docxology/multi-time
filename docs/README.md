@@ -46,6 +46,7 @@ Per-subpackage documentation with module maps, function tables, and test referen
 
 | Guide | Topic |
 | --- | --- |
+| [guides/script-overview.md](guides/script-overview.md) | Orchestrator order, output layout, and individual examples |
 | [guides/loading_data.md](guides/loading_data.md) | CSV loading, generators, frequency handling |
 | [guides/visualization_and_analysis.md](guides/visualization_and_analysis.md) | Overlays, decomposition, diagnostics, forecast plots |
 | [guides/modeling_guide.md](guides/modeling_guide.md) | Baselines → ARIMA → ensemble → probabilistic |
