@@ -1,12 +1,16 @@
 # Quickstart
 
-Install Git, uv, and Python 3.11 or newer. The locked setup below uses
-Python 3.14 and the development extra, which includes pytest and matplotlib.
+Install Git and uv. Multi-Time supports Python 3.11 and newer, and the
+checkout selects Python 3.15. The locked development extra includes pytest
+and Matplotlib.
 
 ```bash
-uv sync --locked --python 3.14 --extra dev
-uv run --no-sync --python 3.14 pytest -q
+uv sync --locked --extra dev
+uv run --no-sync pytest -q
 ```
+
+Pass `--python 3.14` to both commands to use Python 3.14. The
+[manuscript reproduction guide](rendering.md) gives its Python 3.14 commands.
 
 ## Run a chronological holdout
 

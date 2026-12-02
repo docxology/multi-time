@@ -59,6 +59,10 @@ dev = [
 Homepage = "https://github.com/docxology/multi-time"
 Repository = "https://github.com/docxology/multi-time.git"
 
+[tool.uv]
+# PyYAML 6.0.4 supplies the wheels for the Python 3.15 development runtime.
+constraint-dependencies = ["pyyaml>=6.0.4; python_version >= '3.15'"]
+
 [tool.hatch.build.targets.wheel]
 packages = ["src/multi_time"]
 
