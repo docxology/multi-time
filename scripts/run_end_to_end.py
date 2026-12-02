@@ -44,31 +44,6 @@ from multi_time.evaluate import evaluate_forecast
 
 logger = get_logger(__name__)
 
-# All 17 visualization imports (optional)
-try:
-    from multi_time.visualization import (
-        plot_series,
-        plot_forecast,
-        plot_diagnostics,
-        plot_decomposition,
-        plot_acf_pacf,
-        plot_residuals,
-        plot_rolling_statistics,
-        plot_distribution,
-        plot_stationarity_summary,
-        plot_lag_scatter,
-        plot_boxplot_by_period,
-        plot_correlation_heatmap,
-        plot_validation_summary,
-        plot_missing_data,
-        plot_model_comparison,
-        plot_error_distribution,
-        plot_cumulative_error,
-    )
-    HAS_VIZ = True
-except ImportError:
-    HAS_VIZ = False
-
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
@@ -149,6 +124,31 @@ def _build_gen_kwargs(args: argparse.Namespace) -> dict:
 
 def main() -> int:
     args = parse_args()
+    has_viz = False
+    if not args.no_plots:
+        try:
+            from multi_time.visualization import (
+                plot_series,
+                plot_forecast,
+                plot_diagnostics,
+                plot_decomposition,
+                plot_acf_pacf,
+                plot_residuals,
+                plot_rolling_statistics,
+                plot_distribution,
+                plot_stationarity_summary,
+                plot_lag_scatter,
+                plot_boxplot_by_period,
+                plot_correlation_heatmap,
+                plot_validation_summary,
+                plot_missing_data,
+                plot_model_comparison,
+                plot_error_distribution,
+                plot_cumulative_error,
+            )
+            has_viz = True
+        except ImportError:
+            has_viz = False
     setup_logging(level=args.log_level, log_file=args.log_file)
     logger.info("=== Multi-Time End-to-End Pipeline ===")
 
@@ -296,7 +296,7 @@ def main() -> int:
 
     # ── 9. VISUALIZE (17 of the 19 functions) ────────────────────────────────────
     n_plots = 0
-    if HAS_VIZ and not args.no_plots:
+    if has_viz:
         logger.info("[VISUALIZE] Generating all plots...")
 
         # 1. Raw series
