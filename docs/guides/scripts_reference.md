@@ -13,11 +13,21 @@ Runs all orchestrators sequentially, each to its own `output/` subfolder.
 uv run python scripts/run_all.py                    # Run all
 uv run python scripts/run_all.py --skip forecast     # Skip forecast
 uv run python scripts/run_all.py --only synthetic multi_series  # Selected only
-uv run python scripts/run_all.py --dry-run           # Print commands without running
+uv run python scripts/run_all.py --only synthetic multi_series --dry-run # Preview independent steps
 uv run python scripts/run_all.py -o output --log-level DEBUG
 ```
 
-**Output**: Per-script subfolders + `output/run_all_report.json` master report.
+`--only` uses the listed order and does not insert dependencies. Include
+`synthetic` before `validation`, `descriptive`, `analysis`, `forecast`, or
+`pipeline` when the expected synthetic CSV is absent.
+
+`--dry-run` writes the report and creates selected output directories
+without launching child commands. When a selected dependency has only
+been previewed, its dependents are skipped. A run that skips dependents
+this way exits with status 1.
+
+**Output**: Per-script subfolders and the `output/run_all_report.json`
+master report.
 
 ---
 
