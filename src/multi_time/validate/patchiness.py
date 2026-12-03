@@ -92,21 +92,15 @@ def assess_patchiness(
         logger.error("Failed to create regular grid: %s", e)
         return result
 
-    reindexed = data.reindex(full_index)
-    is_missing = reindexed.isna()
+    is_missing = data.reindex(full_index).isna().to_numpy()
 
-    # Find contiguous gaps
-    gap_groups = (is_missing != is_missing.shift()).cumsum()
-    gaps = []
-    for group_id, group in reindexed[is_missing].groupby(gap_groups[is_missing]):
-        gap_size = len(group)
-        gap_start = group.index[0]
-        gap_end = group.index[-1]
-        gaps.append((gap_start, gap_end, gap_size))
+    # Padding with False marks gaps that touch either end of the grid.
+    boundaries = np.flatnonzero(np.diff(is_missing, prepend=False, append=False))
+    starts, stops = boundaries[::2], boundaries[1::2]
 
-    result.n_gaps = len(gaps)
-    result.gap_sizes = [g[2] for g in gaps]
-    result.gap_locations = [(g[0], g[1]) for g in gaps]
+    result.n_gaps = len(starts)
+    result.gap_sizes = (stops - starts).tolist()
+    result.gap_locations = list(zip(full_index[starts], full_index[stops - 1]))
     result.total_missing_periods = sum(result.gap_sizes)
     result.longest_gap = max(result.gap_sizes) if result.gap_sizes else 0
     result.mean_gap_size = float(np.mean(result.gap_sizes)) if result.gap_sizes else 0.0

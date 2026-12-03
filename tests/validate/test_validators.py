@@ -111,6 +111,17 @@ class TestAssessPatchiness:
         assert result.n_gaps == 0
         assert result.patchiness_score == 0.0
 
+    def test_missing_rows_and_edge_values_share_gap_runs(self):
+        dates = pd.date_range("2024-01-01", periods=5, freq="D", tz="UTC")
+        series = pd.Series([np.nan, 1.0, 2.0, np.nan], index=dates[[0, 2, 3, 4]])
+
+        result = assess_patchiness(series, freq="D")
+
+        assert result.gap_sizes == [2, 1]
+        assert result.gap_locations == [(dates[0], dates[1]), (dates[4], dates[4])]
+        assert result.total_missing_periods == 3
+        assert result.patchiness_score == pytest.approx(0.6)
+
     def test_to_dict(self, patchy_series):
         result = assess_patchiness(patchy_series)
         d = result.to_dict()
