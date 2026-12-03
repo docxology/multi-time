@@ -119,8 +119,9 @@ The `run_end_to_end.py` script automatically generates all applicable plots:
 ```bash
 uv run python scripts/run_end_to_end.py --type daily --n 365 \
     --models naive theta exp_smoothing -o output/e2e
-# Generates: series.png, diagnostics.png, acf_pacf.png,
-#            decomposition.png, forecast.png, residuals.png
+# Includes: 01_series.png, 04_diagnostics.png, 05_acf_pacf.png,
+#           11_decomposition.png, 13_forecast.png, 14_residuals.png
 ```
 
-Use `--no-plots` to skip visualization in CI or headless environments.
+Use `--no-plots` to skip visualization or set `MPLBACKEND=Agg` to generate
+plots in a headless environment.

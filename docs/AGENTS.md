@@ -6,9 +6,11 @@
 ## Structure
 
 - Root docs: `api_reference.md`, `architecture.md`, `configuration.md`, `examples.md`
-- `modules/` — Per-subpackage docs (9 files mapping to src/ subpackages)
-- `technical/` — Deep dives (sktime integration, time series theory, schema/API contracts)
-- `guides/` — How-to guides (data loading, visualization, modeling, CLI scripts)
+- [Module reference](modules/AGENTS.md) for the nine package subpackages
+- [Implementation notes](implementation/AGENTS.md) for source layout and package internals
+- [Technical reference](technical/AGENTS.md) for sktime integration, time series theory, and schema contracts
+- [How-to guides](guides/AGENTS.md) for data loading, visualization, modeling, and CLI scripts
+- [Manuscript](manuscript/AGENTS.md) for the reproducible synthetic forecasting example
 
 ## Conventions
 

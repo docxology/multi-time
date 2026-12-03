@@ -3,6 +3,9 @@
 > [!NOTE]
 > Architecture, API schemas, and advanced `sktime` framework integration for the `multi-time` engine. Please review [Notation and Glossary](notation.md) for variable mapping.
 
+Use the [implementation notes](../implementation/README.md) to trace these
+contracts to the package source.
+
 ## Index
 
 | Document | Coverage |

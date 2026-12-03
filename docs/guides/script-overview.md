@@ -5,17 +5,24 @@ Each script contains **zero business logic** — all work is delegated to the `m
 
 ## Quick Start
 
+Run these commands from the repository root after the [Quickstart setup](../quickstart.md).
+
 ```bash
 # Run the suite of examples
 uv run python scripts/run_all.py
 
-# Run individual scripts
-uv run python scripts/run_synthetic.py --type configurable --n 365 --trend 0.3
-uv run python scripts/run_validation.py -i output/synthetic/synthetic_configurable.csv
-uv run python scripts/run_descriptive.py -i data.csv --output-dir output/descriptive
-uv run python scripts/run_analysis.py -i data.csv --seasonal-period 12 -o output/analysis
-uv run python scripts/run_forecast.py -i data.csv --models naive theta --ensemble --horizon 30
-uv run python scripts/run_pipeline.py -i data.csv --test-size 30 -o output/pipeline
+# Generate an input CSV and run individual scripts
+uv run python scripts/run_synthetic.py --type configurable --n 365 --trend 0.3 \
+  --output-dir output/synthetic
+input_csv=output/synthetic/synthetic_configurable.csv
+uv run python scripts/run_validation.py -i "$input_csv"
+uv run python scripts/run_descriptive.py -i "$input_csv" --output-dir output/descriptive
+uv run python scripts/run_analysis.py -i "$input_csv" --seasonal-period 12 -o output/analysis
+uv run python scripts/run_forecast.py -i "$input_csv" --models naive theta --ensemble \
+  --horizon 30 --test-size 30
+uv run python scripts/run_pipeline.py -i "$input_csv" --test-size 30 -o output/pipeline
+
+# Run examples that generate their own input
 uv run python scripts/run_end_to_end.py --type configurable --n 500 --models naive theta exp_smoothing
 uv run python scripts/run_multi_series.py --n-series 4 --harmonize-freq D --models naive theta
 ```
