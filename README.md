@@ -1,7 +1,6 @@
 # multi-time
 
 <p align="center">
-  <a href="https://github.com/docxology/multi-time/actions/workflows/ci.yml"><img alt="ci.yml workflow status on main" src="https://github.com/docxology/multi-time/actions/workflows/ci.yml/badge.svg?branch=main"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue"></a>
   <img alt="Requires Python 3.11 or newer" src="https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white">
 </p>
@@ -15,5 +14,6 @@ forecast evaluation, and plotting.
 - [Install and run a forecast](docs/quickstart.md)
 - [Configuration](docs/configuration.md) and [CLI reference](docs/guides/scripts_reference.md)
 - [Software manuscript](docs/manuscript/README.md) and [render instructions](docs/rendering.md)
+- [Testing guide](docs/testing.md) and [CI workflow definition](.github/workflows/ci.yml)
 
 [MIT](LICENSE).

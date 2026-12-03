@@ -28,7 +28,7 @@ The following core forecasters are wrapped by our `FORECASTER_REGISTRY`:
 
 ### Note on Machine Learning Reductions
 
-While `multi-time` currently focuses on statistical models, `sktime` supports wrapping arbitrary `scikit-learn` regressors (e.g., `RandomForestRegressor`, `XGBoost`) into time series forecasters using `sktime.forecasting.sk_wrapper.make_reduction`. This uses a rolling window to map $y_t = f(y_{t-1}, ..., y_{t-k})$.
+While `multi-time` currently focuses on statistical models, `sktime` supports wrapping arbitrary `scikit-learn` regressors (e.g., `RandomForestRegressor`, `XGBoost`) into time series forecasters using `sktime.forecasting.compose.make_reduction`. This uses a rolling window to map $y_t = f(y_{t-1}, ..., y_{t-k})$. See the [modeling guide](../guides/modeling_guide.md#step-4-machine-learning-reductions-scikit-learn) for an example.
 
 ## Pipeline Transformers
 
@@ -108,7 +108,10 @@ When querying bound estimations, implementations return standardized pandas stru
 
 ## Version Compatibility
 
-- **sktime ≥ 0.26** (tested with 0.40.1)
+Dependency floors come from the [project metadata](../../pyproject.toml).
+The [lockfile](../../uv.lock) resolves `sktime` to 1.2.0.
+
+- **sktime ≥ 0.26** (forecasters, transformers, and evaluation metrics)
 - **statsmodels ≥ 0.14** (ADF, KPSS, ARCH, Granger)
 - **scipy ≥ 1.11** (distribution fitting, Shapiro-Wilk)
 - **pandas ≥ 2.0** (DatetimeIndex, frequency inference)

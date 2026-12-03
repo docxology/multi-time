@@ -102,11 +102,13 @@ uv run python scripts/run_forecast.py -i data.csv -m theta -H 30 --test-size 30
 uv run python scripts/run_forecast.py -i data.csv -m auto_arima -H 24 --output forecast.json
 ```
 
-Auto-imputes NaN and infers `DatetimeIndex.freq` before fitting.
+Auto-imputes NaN and infers `DatetimeIndex.freq` before fitting. The script
+uses `naive` when neither model flag is supplied.
 
 | Flag | Default | Description |
 | --- | --- | --- |
-| `--model` | `naive` | Forecaster name |
+| `--model` | unset | Single forecaster name |
+| `--models` | unset | Space-separated forecaster names that override `--model` |
 | `--horizon` | `12` | Forecast steps |
 | `--test-size` | none | Hold-out for evaluation |
 

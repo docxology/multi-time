@@ -3,6 +3,9 @@
 > [!NOTE]
 > Step-by-step tutorials for common structural tasks with `multi-time`. For variable definitions, refer strictly to [Notation and Glossary](../technical/notation.md).
 
+Set up the environment from the [Quickstart](../quickstart.md). The [script
+overview](script-overview.md) includes a generated CSV for its CLI examples.
+
 | Guide | Description |
 | --- | --- |
 | [loading_data.md](loading_data.md) | Reading CSV files, handling different frequencies and formats |

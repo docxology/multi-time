@@ -4,7 +4,7 @@
 This is the root of the `multi-time` package — a comprehensive multi-frequency time series analysis toolkit built on the sktime ecosystem.
 
 ## Conventions
-- **Python ≥3.11** with type hints throughout
+- **Python ≥3.11** with type hints throughout. The development checkout selects Python 3.15 via [`.python-version`](.python-version).
 - **uv** for all environment management (`uv sync --locked`, `uv run`)
 - **pytest** for testing, mirror `src/` subpackage structure in `tests/`
 - **Thin Orchestrator** pattern: scripts in `scripts/` contain zero business logic
@@ -13,12 +13,12 @@ This is the root of the `multi-time` package — a comprehensive multi-frequency
 
 ## Key Commands
 ```bash
-uv sync --locked --python 3.14 --extra dev
-uv run pytest tests/ -v
-uv run python scripts/run_pipeline.py -i data.csv -o output/
+uv sync --locked --extra dev
+uv run --no-sync pytest tests/ -v
+uv run --no-sync python scripts/run_pipeline.py -i data.csv -o output/
 ```
 
-See the [documentation index](docs/README.md) and [manuscript render guide](docs/rendering.md).
+See the [documentation index](docs/README.md) and [testing guide](docs/testing.md). The pinned [manuscript workflow](docs/rendering.md) uses Python 3.14.
 
 ## Structure
 - `src/multi_time/` — 9 subpackages (config, data, validate, stats, transform, modeling, evaluate, visualization, pipeline)

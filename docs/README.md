@@ -18,7 +18,7 @@
 | [configuration.md](configuration.md) | Config schema, available models, transforms, metrics |
 | [examples.md](examples.md) | 10 end-to-end code examples |
 
-### Module Reference (`modules/`)
+### [Module Reference](modules/README.md) (`modules/`)
 
 Per-subpackage documentation with module maps, function tables, and test references:
 
@@ -34,7 +34,7 @@ Per-subpackage documentation with module maps, function tables, and test referen
 | [modules/visualization.md](modules/visualization.md) | Plotting + diagnostics |
 | [modules/pipeline.md](modules/pipeline.md) | End-to-end pipeline |
 
-### Technical Reference (`technical/`)
+### [Technical Reference](technical/README.md) (`technical/`)
 
 | Document | Coverage |
 | --- | --- |
@@ -42,7 +42,7 @@ Per-subpackage documentation with module maps, function tables, and test referen
 | [technical/time_series_theory.md](technical/time_series_theory.md) | Stationarity, ARIMA, ETS, ACF/PACF, statistical tests |
 | [technical/schema_and_api.md](technical/schema_and_api.md) | Data contracts, JSON schemas, extension points |
 
-### Guides (`guides/`)
+### [Guides](guides/README.md) (`guides/`)
 
 | Guide | Topic |
 | --- | --- |
