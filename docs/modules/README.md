@@ -3,6 +3,9 @@
 > [!NOTE]
 > Comprehensive mapping of the 9 subpackages underpinning the `multi-time` analysis engine. For a structural breakdown of underlying variables and mechanics, refer strictly to the [Notation and Glossary](../technical/notation.md).
 
+For implementation details, see the [package layout](../implementation/package-layout.md).
+For examples that combine modules, see the [how-to guides](../guides/README.md).
+
 | Module | Description |
 | --- | --- |
 | [config.md](config.md) | Configuration + logging |
