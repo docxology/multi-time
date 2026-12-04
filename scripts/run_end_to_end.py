@@ -15,12 +15,14 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from math import isnan
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
 from multi_time.config import MultiTimeConfig, load_config, setup_logging, get_logger
+from multi_time.config.settings import DEFAULT_METRICS
 from multi_time.data import GENERATOR_REGISTRY, list_generators
 from multi_time.validate import validate_series, detect_frequency, assess_patchiness
 from multi_time.stats import (
@@ -120,6 +122,14 @@ def _build_gen_kwargs(args: argparse.Namespace) -> dict:
         kwargs.update(n=args.n, start=args.start)
 
     return kwargs
+
+
+def _format_metric(value: float | None) -> str:
+    return "N/A" if value is None or isnan(value) else f"{value:.4f}"
+
+
+def _format_metric_log(names: tuple[str, ...], metrics: dict[str, float]) -> str:
+    return ", ".join(f"{name.upper()}={_format_metric(metrics.get(name))}" for name in names)
 
 
 def main() -> int:
@@ -232,6 +242,8 @@ def main() -> int:
     all_predictions = {}
     all_intervals = {}
     model_names = config.models if args.config else args.models
+    requested_metrics = config.metrics if config.metrics is not None else DEFAULT_METRICS
+    metric_names = tuple(dict.fromkeys(requested_metrics))
 
     for model_name in model_names:
         try:
@@ -250,9 +262,9 @@ def main() -> int:
                 all_intervals[model_name] = None
 
             logger.info(
-                "[FORECAST] %s: MAE=%.4f, RMSE=%.4f, MAPE=%.4f",
-                model_name, metrics.get("mae", float("nan")),
-                metrics.get("rmse", float("nan")), metrics.get("mape", float("nan")),
+                "[FORECAST] %s: %s",
+                model_name,
+                _format_metric_log(metric_names, metrics),
             )
         except Exception as e:
             logger.warning("[FORECAST] %s failed: %s", model_name, e)
@@ -267,7 +279,7 @@ def main() -> int:
             model_results["ensemble"] = ens_metrics
             all_predictions["ensemble"] = ens_preds
             all_intervals["ensemble"] = None
-            logger.info("[FORECAST] ensemble: MAE=%.4f", ens_metrics.get("mae", float("nan")))
+            logger.info("[FORECAST] ensemble: %s", _format_metric_log(metric_names, ens_metrics))
         except Exception as e:
             logger.warning("[FORECAST] ensemble failed: %s", e)
 
@@ -448,13 +460,19 @@ def main() -> int:
     print(f" ADF: {stationarity['adf'].interpretation}")
     print(f" KPSS: {stationarity['kpss'].interpretation}")
     print(f" ARCH: {hetero.interpretation}")
-    print(f"\n {'Model':<20s} {'MAE':>8s} {'RMSE':>8s} {'MAPE':>8s}")
-    print(f" {'-'*20} {'-'*8} {'-'*8} {'-'*8}")
+    columns = {name: max(8, len(name)) for name in metric_names}
+    headings = " ".join(f"{name.upper():>{width}}" for name, width in columns.items())
+    dividers = " ".join("-" * width for width in columns.values())
+    print(f"\n {'Model':<20s} {headings}")
+    print(f" {'-'*20} {dividers}")
     for name, res in model_results.items():
         if "error" in res:
             print(f" {name:<20s} {'ERROR':>8s}")
         else:
-            print(f" {name:<20s} {res.get('mae', 0):>8.4f} {res.get('rmse', 0):>8.4f} {res.get('mape', 0):>8.4f}")
+            values = " ".join(
+                f"{_format_metric(res.get(metric)):>{width}}" for metric, width in columns.items()
+            )
+            print(f" {name:<20s} {values}")
     if best_model:
         print(f"\n Best: {best_model}")
     if cv_summary:
