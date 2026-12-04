@@ -75,6 +75,8 @@ def compute_metric(
         )
 
     metric_class = METRIC_REGISTRY[metric_name]
+    if metric_name == "rmsse":
+        kwargs["square_root"] = True
     metric = metric_class(**kwargs)
 
     # Scaled metrics require y_train
