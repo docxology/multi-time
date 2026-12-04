@@ -18,7 +18,7 @@
 | `mape` | `MeanAbsolutePercentageError` | Σ\|y - ŷ\|/\|y\| / n | No |
 | `mdape` | `MedianAbsolutePercentageError` | median(\|y - ŷ\|/\|y\|) | No |
 | `mase` | `MeanAbsoluteScaledError` | MAE / in-sample MAE | Yes |
-| `rmsse` | `MeanSquaredScaledError` | MSE relative to a training-series baseline (default estimator setting) | Yes |
+| `rmsse` | `MeanSquaredScaledError` | √(forecast MSE / training baseline MSE), with the denominator floored at machine epsilon | Yes |
 
 *All classes are imported from `sktime.performance_metrics.forecasting`.*
 
@@ -39,10 +39,13 @@ print(list_available_metrics())
 
 ## Notes
 
-- **Scaled metrics** (`mase`, `rmsse`) require the training series via `y_train` parameter
+- **Scaled metrics** (`mase`, `rmsse`) require the training series via `y_train`.
+- For `rmsse`, the training baseline MSE is the mean squared difference between
+  training values `sp` observations apart. The default `sp=1` uses successive
+  observations. `compute_metric` sets `square_root=True` for this metric.
 - Failed metrics return `NaN` rather than raising (logged at WARNING level)
 - The registry (`METRIC_REGISTRY`) maps string names to sktime metric classes
 
 ## Related Tests
 
-- `tests/evaluate/test_metrics.py` — 9 tests
+- [Forecast metric tests](../../tests/evaluate/test_metrics.py)
