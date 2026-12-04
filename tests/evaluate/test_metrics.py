@@ -38,6 +38,13 @@ class TestComputeMetric:
         mse = compute_metric(y_true, y_pred, "mse")
         assert mse > 0
 
+    def test_rmsse_returns_the_root(self):
+        train = pd.Series([0., 1., 2.], index=range(3))
+        actual = pd.Series([3., 4.], index=range(3, 5))
+        predicted = actual + 2
+        assert compute_metric(actual, predicted, "rmsse", y_train=train) == pytest.approx(2)
+        assert evaluate_forecast(actual, predicted, ["rmsse"], train)["rmsse"] == pytest.approx(2)
+
     def test_mape(self, forecast_data):
         y_true, y_pred = forecast_data
         mape = compute_metric(y_true, y_pred, "mape")

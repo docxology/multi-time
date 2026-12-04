@@ -22,7 +22,7 @@ METRIC_REGISTRY = {
     "mdape": MedianAbsolutePercentageError,     # Median Absolute Percentage Error
 }
 # Added when sktime exposes them: "mase" (MeanAbsoluteScaledError),
-# "rmsse" (MeanSquaredScaledError)
+# "rmsse" (MeanSquaredScaledError with square_root=True)
 ```
 
 ## Output Schema
