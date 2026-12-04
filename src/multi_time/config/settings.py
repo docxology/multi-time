@@ -8,7 +8,7 @@ All pipeline components read their settings from MultiTimeConfig.
 from __future__ import annotations
 
 import logging
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields
 from pathlib import Path
 from typing import Any
 
@@ -131,7 +131,8 @@ def load_config(source: str | Path | dict[str, Any]) -> MultiTimeConfig:
             data = yaml.safe_load(f) or {}
         logger.info("Loaded config from %s", path)
 
-    config = MultiTimeConfig(**{k: v for k, v in data.items() if hasattr(MultiTimeConfig, k)})
+    field_names = {item.name for item in fields(MultiTimeConfig) if item.init}
+    config = MultiTimeConfig(**{k: v for k, v in data.items() if k in field_names})
     errors = config.validate()
     if errors:
         raise ValueError(f"Invalid configuration: {'; '.join(errors)}")

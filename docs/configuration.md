@@ -16,14 +16,17 @@ config = MultiTimeConfig(
 )
 ```
 
-`load_config` accepts a YAML path or dictionary and validates scalar settings.
-The current loader skips `models`, `metrics`, and `transform_steps` because
-they use dataclass default factories. Set those fields through the Python
-constructor. Pass estimator-specific parameters to `create_forecaster()`.
+`load_config` accepts a YAML path or dictionary and loads the declared
+`MultiTimeConfig` fields, including `models`, `metrics`, and `transform_steps`.
+Omitted fields use their defaults, and unrecognized keys are ignored.
+Pass estimator-specific parameters to `create_forecaster()`.
 
 ```yaml
-# Example scalar settings for load_config("config.yaml")
+# Example settings for load_config("config.yaml")
 forecast_horizon: 24
+models: ["naive", "theta"]
+metrics: ["mae", "mse", "mape"]
+transform_steps: ["impute"]
 imputation_strategy: "drift"
 nlags_acf: 24
 rolling_window: 12
