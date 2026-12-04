@@ -1,7 +1,7 @@
 # Quickstart
 
 Install Git and uv. Multi-Time supports Python 3.11 and newer, and the
-checkout selects Python 3.15. The locked development extra includes pytest
+checkout pins Python 3.15.2. The locked development extra includes pytest
 and Matplotlib.
 
 ```bash

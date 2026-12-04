@@ -4,7 +4,7 @@
 This is the root of the `multi-time` package — a comprehensive multi-frequency time series analysis toolkit built on the sktime ecosystem.
 
 ## Conventions
-- **Python ≥3.11** with type hints throughout. The development checkout selects Python 3.15 via [`.python-version`](.python-version).
+- **Python ≥3.11** with type hints throughout. The development checkout pins Python 3.15.2 via [`.python-version`](.python-version).
 - **uv** for all environment management (`uv sync --locked`, `uv run`)
 - **pytest** for testing, mirror `src/` subpackage structure in `tests/`
 - **Thin Orchestrator** pattern: scripts in `scripts/` contain zero business logic
