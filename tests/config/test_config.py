@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import tempfile
 from pathlib import Path
 
 import pytest
@@ -57,14 +56,31 @@ class TestLoadConfig:
         assert config.forecast_horizon == 24
         assert config.frequency == "D"
 
-    def test_load_from_yaml(self):
-        data = {"forecast_horizon": 6, "models": ["naive"]}
-        with tempfile.NamedTemporaryFile(mode="w", suffix=".yaml", delete=False) as f:
-            yaml.dump(data, f)
-            f.flush()
-            config = load_config(f.name)
+    def test_load_from_yaml(self, tmp_path):
+        path = tmp_path / "config.yaml"
+        data = {
+            "forecast_horizon": 6,
+            "models": ["naive"],
+            "metrics": ["mse", "rmse"],
+            "transform_steps": ["impute"],
+        }
+        path.write_text(yaml.safe_dump(data))
+
+        config = load_config(path)
+
         assert config.forecast_horizon == 6
-        assert "naive" in config.models
+        assert config.models == ["naive"]
+        assert config.metrics == ["mse", "rmse"]
+        assert config.transform_steps == ["impute"]
+
+    def test_load_from_dict_preserves_explicit_empty_lists(self):
+        config = load_config({"models": [], "metrics": [], "transform_steps": []})
+        assert config.models == []
+        assert config.metrics == []
+        assert config.transform_steps == []
+
+    def test_load_empty_dict_uses_defaults(self):
+        assert load_config({}) == MultiTimeConfig()
 
     def test_load_nonexistent_file_raises(self):
         with pytest.raises(FileNotFoundError):
@@ -75,7 +91,7 @@ class TestLoadConfig:
             load_config({"forecast_horizon": -1})
 
     def test_unknown_keys_ignored(self):
-        config = load_config({"forecast_horizon": 10, "unknown_key": "ignored"})
+        config = load_config({"forecast_horizon": 10, "unknown_key": "ignored", "validate": "ignored"})
         assert config.forecast_horizon == 10
 
 
