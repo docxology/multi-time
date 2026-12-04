@@ -21,7 +21,7 @@ tests/
 ## Running Tests
 
 From the repository root, use the locked development setup from the
-[quickstart](quickstart.md). The checkout selects Python 3.15. The `dev`
+[quickstart](quickstart.md). The checkout pins Python 3.15.2. The `dev`
 extra supplies pytest and pytest-cov.
 
 ```bash
