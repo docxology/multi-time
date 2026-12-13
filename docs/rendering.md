@@ -9,20 +9,16 @@ From a clean project checkout named `multi-time`:
 
 ```bash
 uv sync --locked --python 3.14 --extra dev
-MPLBACKEND=Agg uv run --no-sync --python 3.14 python scripts/run_end_to_end.py \
-  --type daily --n 90 --seed 42 --models naive --horizon 12 \
-  --test-fraction 0.2 -o output/demo
-
-mkdir -p output/figures output/reports
-cp output/demo/13_forecast.png output/figures/holdout.png
-cp output/demo/e2e_report.json output/reports/software-demo.json
-cp docs/manuscript/figure_registry.json output/figures/figure_registry.json
+uv run --no-sync --python 3.14 python scripts/run_manuscript_demo.py
 ```
 
-The synthetic CSV and diagnostic plots stay under `output/demo/`. The
-report copied to `output/reports/` provides the source values quoted in the
-manuscript. The figure registry binds the manuscript label to the forecast
-plot. The disposable `output/` tree is ignored by Git.
+The command runs the fixed seed-42 daily example with a headless plotting
+backend. It keeps the synthetic CSV and diagnostic plots under `output/demo/`
+and stages `output/reports/software-demo.json`, `output/figures/holdout.png`,
+and `output/figures/figure_registry.json` for the renderer. The report supplies
+the quoted values and the registry binds the manuscript label to the forecast
+plot. You can use `--output-dir` to inspect a separate replay. The render
+steps below use the default `output/` tree, which is ignored by Git.
 
 ## Render and validate
 
