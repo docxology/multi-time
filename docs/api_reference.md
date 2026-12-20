@@ -32,7 +32,7 @@ Export configuration safely, handling enums and dates.
 
 Load from YAML path or dict. Validates automatically.
 
-### `setup_logging(level, log_file) → None`
+### `setup_logging(level="INFO", log_file=None, force=False) → None`
 
 Configure structured logging with console and optional file output.
 
@@ -167,8 +167,8 @@ Get a namespaced logger instance.
 
 ## `multi_time.evaluate`
 
-- `compute_metric(y_true, y_pred, metric_name, y_train) → float`
-- `evaluate_forecast(y_true, y_pred, metrics_list, y_train) → dict`
+- `compute_metric(y_true, y_pred, metric_name, y_train=None, **kwargs) → float`
+- `evaluate_forecast(y_true, y_pred, metrics_list=None, y_train=None) → dict`
 - `compute_rmse(y_true, y_pred) → float`
 - `list_available_metrics() → list[str]`
 - `METRIC_REGISTRY: dict[str, type]` — Maps metric names to sktime classes

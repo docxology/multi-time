@@ -20,7 +20,9 @@
 | `mase` | `MeanAbsoluteScaledError` | MAE / in-sample MAE | Yes |
 | `rmsse` | `MeanSquaredScaledError` | √(forecast MSE / training baseline MSE), with the denominator floored at machine epsilon | Yes |
 
-*All classes are imported from `sktime.performance_metrics.forecasting`.*
+The registry imports these classes from
+`sktime.performance_metrics.forecasting`. The two scaled metrics are added
+when the installed sktime version supplies their classes.
 
 ## Usage
 
@@ -40,10 +42,20 @@ print(list_available_metrics())
 ## Notes
 
 - **Scaled metrics** (`mase`, `rmsse`) require the training series via `y_train`.
+  Pass `sp` to `compute_metric` to configure the seasonal lag, and supply more
+  than `sp` training observations. The batch helper uses the metric defaults.
 - For `rmsse`, the training baseline MSE is the mean squared difference between
   training values `sp` observations apart. The default `sp=1` uses successive
   observations. `compute_metric` sets `square_root=True` for this metric.
-- Failed metrics return `NaN` rather than raising (logged at WARNING level)
+- `evaluate_forecast` logs each failed metric at warning level and returns
+  `NaN` for that name. The single-metric helper raises `ValueError` for an
+  unknown name or a missing `y_train` on a scaled metric.
+- Empty actual and forecast series can yield `NaN`. In sktime 1.2.0, with
+  one training observation and `sp=2`, `mase` returned `NaN` and `rmsse`
+  raised `ValueError` in the single-metric helper.
+- By default, `mape` and `mdape` return fractions and floor the absolute
+  actual value at float64 machine epsilon before dividing. With a zero
+  actual and a nonzero error, the result can be large.
 - The registry (`METRIC_REGISTRY`) maps string names to sktime metric classes
 
 ## Related Tests
