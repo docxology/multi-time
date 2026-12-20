@@ -1,6 +1,7 @@
 # Multi-Time documentation
 
 - [Quickstart](quickstart.md) for installation, a forecast example, and checks.
+- [API index](api/README.md) for configuration, metric evaluation, and the package reference.
 - [Configuration](configuration.md) for the Python and YAML interfaces.
 - [Software manuscript](manuscript/README.md) and [rendering](rendering.md)
   for the reproducible synthetic example and its evidence.
