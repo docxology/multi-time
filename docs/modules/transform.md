@@ -13,7 +13,7 @@
 
 | Name | Factory | `sktime` Class Path | Key Parameters |
 | :--- | :--- | :--- | :--- |
-| `impute` | `create_imputer` | `sktime.transformations.series.impute.Imputer` | `strategy` (drift/mean/median/ffill) |
+| `impute` | `create_imputer` | `sktime.transformations.series.impute.Imputer` | `strategy` (drift, mean, median, ffill, bfill, nearest) |
 | `detrend` | `create_detrender` | `sktime.transformations.series.detrend.Detrender` | — |
 | `deseasonalize` | `create_deseasonalizer` | `sktime.transformations.series.detrend.Deseasonalizer` | `sp`, `model` (add/mult) |
 | `box_cox` | `create_box_cox` | `sktime.transformations.series.boxcox.BoxCoxTransformer` | — |
