@@ -9,11 +9,21 @@
 | --- | --- | --- |
 | `transformers.py` | 6 factories + `build_transform_pipeline` + `apply_transform` | Transform creation + pipeline |
 
+### Imputation strategies
+
+The [configuration loader](config.md) accepts `drift`, `mean`, `median`,
+`ffill`, `bfill`, and `nearest`. It raises `ValueError` for other
+configuration values. The `impute` pipeline step uses the same factory
+as `create_imputer`, which passes the strategy unchanged to sktime
+as `method`. Direct factory and transform-pipeline calls can use additional
+methods supported by the installed sktime version, such as `constant` with
+`value`. sktime validates the method and its parameters when the imputer runs.
+
 ## Transformer Registry
 
 | Name | Factory | `sktime` Class Path | Key Parameters |
 | :--- | :--- | :--- | :--- |
-| `impute` | `create_imputer` | `sktime.transformations.series.impute.Imputer` | `strategy` (drift, mean, median, ffill, bfill, nearest) |
+| `impute` | `create_imputer` | `sktime.transformations.series.impute.Imputer` | `strategy`, plus sktime parameters |
 | `detrend` | `create_detrender` | `sktime.transformations.series.detrend.Detrender` | — |
 | `deseasonalize` | `create_deseasonalizer` | `sktime.transformations.series.detrend.Deseasonalizer` | `sp`, `model` (add/mult) |
 | `box_cox` | `create_box_cox` | `sktime.transformations.series.boxcox.BoxCoxTransformer` | — |
