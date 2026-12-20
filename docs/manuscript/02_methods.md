@@ -1,7 +1,8 @@
 # Methods
 
-The end-to-end script generates a seeded daily series, validates its index,
-and computes descriptive statistics and diagnostic tests. It then splits
+The manuscript fixture script runs the end-to-end pipeline with 90 daily
+observations, seed 42, and the naive forecaster. The pipeline validates the
+index and computes descriptive statistics and diagnostic tests. It then splits
 the complete series in time order and fits the default `naive` forecaster
 using only the earlier observations. This last-value forecast repeats the
 final training observation for all steps in the holdout, a standard
