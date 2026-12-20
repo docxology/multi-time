@@ -24,10 +24,16 @@
 | `nlags_acf` | `int` | `40` | Must be ≥ 1 |
 | `rolling_window` | `int` | `12` | Must be ≥ 2 |
 | `output_dir` | `str` | `"output"` | — |
-| `transform_steps` | `list` | `[]` | — |
+| `transform_steps` | `list[str]` | `[]` | — |
 | `seasonal_period` | `int\|None` | `None` | Auto-detected if None |
 | `log_level` | `str` | `"INFO"` | — |
 | `log_file` | `str\|None` | `None` | — |
+
+`validate()` returns a list of errors. The loader raises `ValueError`
+when the list is nonempty. The pipeline passes the configured imputation
+strategy to the [transform module](transform.md). The six choices are
+supported by the locked sktime version. The loader retains the logging
+fields. A caller configures the logger separately with `setup_logging`.
 
 ## Usage
 
@@ -47,6 +53,6 @@ errors = config.validate()  # Returns [] if valid
 
 ## Related Tests
 
-- `tests/config/test_config.py` — 18 tests covering defaults, validation, YAML loading, error cases
+- `tests/config/test_config.py` covers defaults, validation, YAML loading, and error cases.
 
 See the [configuration guide](../configuration.md) for loader behavior and list-valued settings.
