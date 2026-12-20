@@ -1,7 +1,7 @@
 # Synthetic forecast results
 
 The demonstration validated 90 chronological daily observations with no
-missing values. The holdout results below are rounded from the
+missing values. The results for the 12 held-out observations are rounded from the
 `models.naive` record in `output/reports/software-demo.json`.
 
 | Metric | Value |

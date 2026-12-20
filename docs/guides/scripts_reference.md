@@ -1,7 +1,7 @@
 # Command-line reference
 
 > [!NOTE]
-> Reference for the 9 thin CLI orchestrator scripts (8 task-specific + `run_all.py`) within `multi-time`. For underlying terminology, refer strictly to [Notation and Glossary](../technical/notation.md).
+> Reference for the local workflow scripts. See [Notation and Glossary](../technical/notation.md) for terminology.
 
 ## Master Script
 
@@ -175,3 +175,19 @@ writes input CSVs and `multi_series_report.json`. With an output directory,
 the JSON path. Plot generation depends on the script, the data, and whether
 plotting is enabled. The [manuscript walkthrough](../rendering.md) documents
 the outputs from one complete demo.
+
+## Manuscript fixture
+
+Run [`run_manuscript_demo.py`](../../scripts/run_manuscript_demo.py) after
+installing the locked development dependencies described in the
+[rendering guide](../rendering.md). It runs the end-to-end pipeline on 90
+seeded daily observations with the naive forecaster and stages the report,
+holdout plot, and figure registry under `output/`. The script also keeps
+the synthetic CSV, diagnostic plots, and report under `output/demo/`.
+
+```bash
+uv run --no-sync --python 3.14 python scripts/run_manuscript_demo.py
+```
+
+Pass `--output-dir PATH` to stage the same files in a separate directory.
+The documented Template command reads the default `output/` tree.
