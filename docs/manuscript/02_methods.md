@@ -1,8 +1,9 @@
 # Methods
 
-The end-to-end script generates a seeded daily series, validates its index,
-and computes descriptive statistics and diagnostic tests. It then splits
-the complete series in time order and fits the default `naive` forecaster
+The manuscript fixture `run_manuscript_demo.py` invokes `run_end_to_end.py`
+with 90 daily observations, seed 42, and `--models naive`. The pipeline
+validates the index and computes descriptive statistics and diagnostic tests.
+It then splits the series in time order and fits the selected `naive` forecaster
 using only the earlier observations. This last-value forecast repeats the
 final training observation for all steps in the holdout, a standard
 forecasting baseline [@hyndman2021fpp].
