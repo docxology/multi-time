@@ -49,6 +49,7 @@ class PipelineResult:
     statistical_tests: dict[str, Any] = field(default_factory=dict)
     forecast_results: dict[str, Any] = field(default_factory=dict)
     evaluation_results: dict[str, Any] = field(default_factory=dict)
+    evaluated_observations: int = 0
     pipeline_log: list[str] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
@@ -60,6 +61,7 @@ class PipelineResult:
             "descriptive_stats": self.descriptive_stats,
             "statistical_tests": self.statistical_tests,
             "evaluation_results": self.evaluation_results,
+            "evaluated_observations": self.evaluated_observations,
             "pipeline_log": self.pipeline_log,
         }
 
@@ -97,6 +99,7 @@ class MultiTimePipeline:
     def __init__(self, config: MultiTimeConfig | None = None) -> None:
         self.config = config or MultiTimeConfig()
         self.result = PipelineResult()
+        self._transform_pipeline: Any | None = None
         logger.info("MultiTimePipeline initialized with config: %s", self.config)
 
     def _log(self, stage: str, message: str) -> None:
@@ -168,6 +171,7 @@ class MultiTimePipeline:
         self._log("TRANSFORM", "Applying transformations")
 
         transformed = data.copy()
+        self._transform_pipeline = None
 
         if data.isna().any():
             imputer = create_imputer(strategy=self.config.imputation_strategy)
@@ -177,9 +181,47 @@ class MultiTimePipeline:
         if self.config.transform_steps:
             pipeline = build_transform_pipeline(self.config.transform_steps)
             transformed = apply_transform(pipeline, transformed)
+            self._transform_pipeline = pipeline
             self._log("TRANSFORM", f"Applied {len(self.config.transform_steps)} transform steps")
 
         return transformed
+
+    def _inverse_transform_predictions(
+        self, predictions: dict[str, pd.Series]
+    ) -> dict[str, pd.Series]:
+        """Map forecasts from the transformed target scale to the original scale."""
+        if self._transform_pipeline is None:
+            return predictions
+
+        steps = getattr(self._transform_pipeline, "steps", None)
+        if steps:
+            capable = all(
+                bool(step.get_tags().get("capability:inverse_transform", False))
+                for step in steps
+            )
+        else:
+            capable = bool(
+                self._transform_pipeline.get_tags().get("capability:inverse_transform", False)
+            )
+        if not capable:
+            raise ValueError(
+                "Configured transform_steps cannot be inverted to the original target "
+                "scale. Remove non-invertible steps (such as 'lag') from target "
+                "transforms before forecasting."
+            )
+
+        inverse_predictions: dict[str, pd.Series] = {}
+        for model_name, preds in predictions.items():
+            try:
+                inverse_predictions[model_name] = self._transform_pipeline.inverse_transform(
+                    preds
+                )
+            except Exception as e:
+                self._log("TRANSFORM", f"{model_name}: inverse transform FAILED — {e}")
+                logger.error(
+                    "Inverse transform for '%s' failed: %s", model_name, e, exc_info=True
+                )
+        return inverse_predictions
 
     def forecast(
         self,
@@ -215,6 +257,7 @@ class MultiTimePipeline:
         self._log("EVALUATE", "Computing evaluation metrics")
 
         evaluations: dict[str, dict[str, float]] = {}
+        evaluated_observations = 0
 
         for model_name, y_pred in predictions.items():
             try:
@@ -223,6 +266,13 @@ class MultiTimePipeline:
                     self._log("EVALUATE", f"{model_name}: no overlapping indices")
                     continue
 
+                if len(common_idx) < len(y_true):
+                    self._log(
+                        "EVALUATE",
+                        f"{model_name}: evaluating {len(common_idx)} of "
+                        f"{len(y_true)} held-out observations",
+                    )
+
                 metrics = evaluate_forecast(
                     y_true.loc[common_idx],
                     y_pred.loc[common_idx],
@@ -230,6 +280,7 @@ class MultiTimePipeline:
                     y_train=y_train,
                 )
                 evaluations[model_name] = metrics
+                evaluated_observations = max(evaluated_observations, len(common_idx))
                 self._log(
                     "EVALUATE",
                     f"{model_name}: {', '.join(f'{k}={v:.4f}' for k, v in metrics.items())}",
@@ -239,6 +290,7 @@ class MultiTimePipeline:
                 logger.error("Evaluation of '%s' failed: %s", model_name, e, exc_info=True)
 
         self.result.evaluation_results = evaluations
+        self.result.evaluated_observations = evaluated_observations
         return evaluations
 
     def run(
@@ -264,8 +316,13 @@ class MultiTimePipeline:
         y_transformed = self.transform(y_train)
         predictions = self.forecast(y_transformed, y_test)
 
+        if self._transform_pipeline is not None:
+            predictions = self._inverse_transform_predictions(predictions)
+            self.result.forecast_results = {k: v.to_dict() for k, v in predictions.items()}
+            self._log("TRANSFORM", "Inverse-transformed forecasts to the original target scale")
+
         if y_test is not None and predictions:
-            self.evaluate(y_test, predictions, y_train=y_train)
+            self.evaluate(y_test, predictions, y_train=y_transformed)
 
         if self.config.output_dir:
             output_path = Path(self.config.output_dir) / "pipeline_results.json"

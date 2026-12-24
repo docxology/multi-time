@@ -15,6 +15,8 @@ import numpy as np
 import pandas as pd
 from sktime.forecasting.base import BaseForecaster
 
+from multi_time.modeling.forecasters import _resolve_exogenous
+
 logger = logging.getLogger(__name__)
 
 
@@ -34,6 +36,7 @@ def predict_intervals(
     fh: int | list[int] | np.ndarray = 12,
     coverage: float | list[float] = 0.95,
     X: pd.DataFrame | None = None,
+    X_future: pd.DataFrame | None = None,
 ) -> pd.DataFrame:
     """Generate prediction intervals from a fitted forecaster.
 
@@ -42,7 +45,10 @@ def predict_intervals(
         y: Training time series (used for fitting if not already fit).
         fh: Forecast horizon.
         coverage: Coverage probability (0–1) or list of probabilities.
-        X: Optional exogenous variables.
+        X: Optional exogenous variables for fitting.
+        X_future: Optional exogenous variables for the forecast horizon. If
+            omitted and ``X`` extends beyond ``y``, the trailing rows are used
+            as future features.
 
     Returns:
         DataFrame with prediction interval columns.
@@ -55,13 +61,15 @@ def predict_intervals(
     if isinstance(coverage, float):
         coverage = [coverage]
 
+    X_train, X_future = _resolve_exogenous(y, X, X_future)
+
     # Fit if needed
     try:
         forecaster.check_is_fitted()
     except Exception:
-        forecaster.fit(y, X=X, fh=fh_array)
+        forecaster.fit(y, X=X_train, fh=fh_array)
 
-    intervals = forecaster.predict_interval(fh=fh_array, X=X, coverage=coverage)
+    intervals = forecaster.predict_interval(fh=fh_array, X=X_future, coverage=coverage)
 
     logger.info(
         "Prediction intervals: model=%s, horizon=%d, coverages=%s",
@@ -78,6 +86,7 @@ def predict_quantiles(
     fh: int | list[int] | np.ndarray = 12,
     alpha: list[float] | None = None,
     X: pd.DataFrame | None = None,
+    X_future: pd.DataFrame | None = None,
 ) -> pd.DataFrame:
     """Generate quantile predictions from a fitted forecaster.
 
@@ -86,7 +95,10 @@ def predict_quantiles(
         y: Training time series.
         fh: Forecast horizon.
         alpha: List of quantile levels (e.g. [0.1, 0.5, 0.9]).
-        X: Optional exogenous variables.
+        X: Optional exogenous variables for fitting.
+        X_future: Optional exogenous variables for the forecast horizon. If
+            omitted and ``X`` extends beyond ``y``, the trailing rows are used
+            as future features.
 
     Returns:
         DataFrame with quantile predictions.
@@ -99,13 +111,15 @@ def predict_quantiles(
     if alpha is None:
         alpha = [0.05, 0.25, 0.5, 0.75, 0.95]
 
+    X_train, X_future = _resolve_exogenous(y, X, X_future)
+
     # Fit if needed
     try:
         forecaster.check_is_fitted()
     except Exception:
-        forecaster.fit(y, X=X, fh=fh_array)
+        forecaster.fit(y, X=X_train, fh=fh_array)
 
-    quantiles = forecaster.predict_quantiles(fh=fh_array, X=X, alpha=alpha)
+    quantiles = forecaster.predict_quantiles(fh=fh_array, X=X_future, alpha=alpha)
 
     logger.info(
         "Quantile predictions: model=%s, horizon=%d, alphas=%s",
@@ -121,6 +135,7 @@ def predict_variance(
     y: pd.Series,
     fh: int | list[int] | np.ndarray = 12,
     X: pd.DataFrame | None = None,
+    X_future: pd.DataFrame | None = None,
 ) -> pd.DataFrame:
     """Generate variance predictions from a fitted forecaster.
 
@@ -128,7 +143,10 @@ def predict_variance(
         forecaster: Fitted sktime forecaster.
         y: Training time series.
         fh: Forecast horizon.
-        X: Optional exogenous variables.
+        X: Optional exogenous variables for fitting.
+        X_future: Optional exogenous variables for the forecast horizon. If
+            omitted and ``X`` extends beyond ``y``, the trailing rows are used
+            as future features.
 
     Returns:
         DataFrame with variance predictions.
@@ -138,13 +156,15 @@ def predict_variance(
     else:
         fh_array = np.array(fh)
 
+    X_train, X_future = _resolve_exogenous(y, X, X_future)
+
     # Fit if needed
     try:
         forecaster.check_is_fitted()
     except Exception:
-        forecaster.fit(y, X=X, fh=fh_array)
+        forecaster.fit(y, X=X_train, fh=fh_array)
 
-    variance = forecaster.predict_var(fh=fh_array, X=X)
+    variance = forecaster.predict_var(fh=fh_array, X=X_future)
 
     logger.info(
         "Variance prediction: model=%s, horizon=%d",

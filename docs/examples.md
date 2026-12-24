@@ -39,7 +39,7 @@ freq = detect_frequency(data)
 print(f"Frequency: {freq['inferred_freq']}, Regular: {freq['is_regular']}")
 
 gaps = assess_patchiness(data)
-print(f"Gaps: {gaps.n_gaps}, Max size: {gaps.max_gap_size}")
+print(f"Gaps: {gaps.n_gaps}, Longest gap: {gaps.longest_gap}")
 
 # Multi-series harmonization
 from multi_time.validate import harmonize_frequencies

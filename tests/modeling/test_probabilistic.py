@@ -9,6 +9,7 @@ import pytest
 from multi_time.modeling import (
     predict_intervals,
     predict_quantiles,
+    predict_variance,
     create_probabilistic_forecaster,
     fit_distribution,
     create_forecaster,
@@ -110,4 +111,65 @@ class TestTuneForecaster:
             fh=1,
         )
         assert result is not None
+
+
+class TestExogenousProbabilisticForecasts:
+    """Tests that probabilistic helpers support training and future features."""
+
+    def _exogenous_data(self):
+        np.random.seed(301)
+        n = 60
+        index = pd.date_range("2022-01-01", periods=n, freq="D")
+        exog = np.sin(np.arange(n) / 6.0)
+        series = pd.Series(20.0 + 3.0 * exog + np.random.normal(0, 0.2, n), index=index)
+        X_train = pd.DataFrame({"exog": exog}, index=index)
+        horizon = 4
+        future_index = pd.date_range(
+            index[-1] + pd.Timedelta(days=1), periods=horizon, freq="D"
+        )
+        X_future = pd.DataFrame(
+            {"exog": np.sin(np.arange(n, n + horizon) / 6.0)}, index=future_index
+        )
+        return series, X_train, X_future
+
+    def test_intervals_with_exogenous_features(self):
+        series, X_train, X_future = self._exogenous_data()
+        forecaster = create_forecaster("sarimax")
+        intervals = predict_intervals(
+            forecaster,
+            series,
+            fh=len(X_future),
+            coverage=0.9,
+            X=X_train,
+            X_future=X_future,
+        )
+        assert isinstance(intervals, pd.DataFrame)
+        assert list(intervals.index) == list(X_future.index)
+
+    def test_quantiles_with_exogenous_features(self):
+        series, X_train, X_future = self._exogenous_data()
+        forecaster = create_forecaster("sarimax")
+        quantiles = predict_quantiles(
+            forecaster,
+            series,
+            fh=len(X_future),
+            alpha=[0.1, 0.5, 0.9],
+            X=X_train,
+            X_future=X_future,
+        )
+        assert isinstance(quantiles, pd.DataFrame)
+        assert list(quantiles.index) == list(X_future.index)
+
+    def test_variance_with_exogenous_features(self):
+        series, X_train, X_future = self._exogenous_data()
+        forecaster = create_forecaster("sarimax")
+        variance = predict_variance(
+            forecaster,
+            series,
+            fh=len(X_future),
+            X=X_train,
+            X_future=X_future,
+        )
+        assert isinstance(variance, (pd.Series, pd.DataFrame))
+        assert list(variance.index) == list(X_future.index)
 

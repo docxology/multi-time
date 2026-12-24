@@ -107,3 +107,69 @@ class TestMultiTimePipeline:
         pipeline = MultiTimePipeline(config=config)
         result = pipeline.run(daily_series)
         assert len(result.pipeline_log) >= 5
+
+
+class TestTransformedForecastEvaluation:
+    """Regression tests for forecasts after a configured target transform."""
+
+    def _linear_series(self) -> pd.Series:
+        dates = pd.date_range("2023-01-01", periods=50, freq="D")
+        values = 10.0 + 2.0 * np.arange(50)
+        return pd.Series(values, index=dates)
+
+    def test_differenced_forecasts_returned_and_evaluated_on_original_scale(self):
+        series = self._linear_series()
+        train = series.iloc[:48]
+        test = series.iloc[48:]
+        config = MultiTimeConfig(
+            models=["naive"],
+            forecast_horizon=len(test),
+            metrics=["mae"],
+            transform_steps=["difference"],
+            output_dir="",
+        )
+        pipeline = MultiTimePipeline(config=config)
+        result = pipeline.run(train, test)
+
+        predictions = pd.Series(result.forecast_results["naive"])
+        assert predictions.tolist() == pytest.approx(test.tolist())
+        assert result.evaluation_results["naive"]["mae"] == pytest.approx(0.0)
+        assert result.evaluated_observations == len(test)
+
+    def test_non_invertible_transform_is_rejected(self, daily_series):
+        config = MultiTimeConfig(
+            models=["naive"],
+            forecast_horizon=3,
+            transform_steps=["lag"],
+            output_dir="",
+        )
+        pipeline = MultiTimePipeline(config=config)
+        with pytest.raises(ValueError, match="inverted"):
+            pipeline.run(daily_series)
+
+    def test_scaled_metric_uses_transformed_training_history(self):
+        from sktime.performance_metrics.forecasting import MeanAbsoluteScaledError
+
+        np.random.seed(7)
+        dates = pd.date_range("2023-01-01", periods=50, freq="D")
+        values = 10.0 + 2.0 * np.arange(50) + np.random.normal(0, 0.5, 50)
+        series = pd.Series(values, index=dates)
+        train, test = series.iloc[:48], series.iloc[48:]
+        config = MultiTimeConfig(
+            models=["naive"],
+            forecast_horizon=len(test),
+            metrics=["mase"],
+            transform_steps=["detrend"],
+            output_dir="",
+        )
+        pipeline = MultiTimePipeline(config=config)
+        result = pipeline.run(train, test)
+
+        predictions = pd.Series(result.forecast_results["naive"])
+        y_transformed = pipeline.transform(train)
+        scorer = MeanAbsoluteScaledError()
+        expected = float(scorer(test, predictions, y_train=y_transformed))
+        raw_history = float(scorer(test, predictions, y_train=train))
+
+        assert result.evaluation_results["naive"]["mase"] == pytest.approx(expected)
+        assert expected != pytest.approx(raw_history)
