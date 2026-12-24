@@ -37,6 +37,25 @@ except ImportError:
     HAS_VIZ = False
 
 
+def _prediction_series(preds_data: object) -> pd.Series | None:
+    """Reconstruct an indexed prediction Series from stored forecast results."""
+    if isinstance(preds_data, pd.Series):
+        return preds_data
+    if isinstance(preds_data, dict):
+        values = preds_data.get("predictions", preds_data)
+        if isinstance(values, pd.Series):
+            return values
+        if isinstance(values, dict) and values:
+            series = pd.Series(values)
+            if not isinstance(series.index, pd.DatetimeIndex):
+                try:
+                    series.index = pd.to_datetime(series.index)
+                except (TypeError, ValueError):
+                    pass
+            return series
+    return None
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Full multi-time analysis pipeline")
     parser.add_argument("--input", "-i", required=True, help="Path to CSV file")
@@ -63,9 +82,23 @@ def main() -> int:
     data = load_csv_series(args.input, column=args.column)
     logger.info("Loaded %d observations from %s", len(data), args.input)
 
-    if args.test_size and args.test_size < len(data):
+    if args.test_size is not None:
+        if args.test_size <= 0 or args.test_size >= len(data):
+            logger.error(
+                "--test-size must be between 1 and %d, got %d",
+                len(data) - 1,
+                args.test_size,
+            )
+            return 2
         y_train = data.iloc[: -args.test_size]
         y_test = data.iloc[-args.test_size:]
+        if config.forecast_horizon != len(y_test):
+            logger.info(
+                "Setting forecast_horizon=%d to cover the full %d-row holdout",
+                len(y_test),
+                len(y_test),
+            )
+            config.forecast_horizon = len(y_test)
         logger.info("Train/test split: %d / %d", len(y_train), len(y_test))
     else:
         y_train = data
@@ -89,28 +122,26 @@ def main() -> int:
 
         # Forecast plots (if forecast results available)
         if result.forecast_results:
-            first_model = list(result.forecast_results.keys())[0]
-            preds_data = result.forecast_results[first_model]
-            # Convert to Series if it's a dict
-            if isinstance(preds_data, dict) and "predictions" in preds_data:
-                preds = pd.Series(preds_data["predictions"]) if not isinstance(preds_data["predictions"], pd.Series) else preds_data["predictions"]
-            elif isinstance(preds_data, pd.Series):
-                preds = preds_data
-            else:
-                preds = None
+            prediction_series = {
+                name: series
+                for name, data in result.forecast_results.items()
+                if (series := _prediction_series(data)) is not None
+            }
+            first_model = next(iter(prediction_series), None)
 
-            if preds is not None:
+            if first_model is not None:
                 plot_forecast(
-                    y_train, preds, y_test=y_test,
+                    y_train, prediction_series[first_model], y_test=y_test,
                     title=f"Pipeline Forecast: {first_model}",
                     save_path=out_dir / "forecast.png",
                 )
                 n_plots += 1
+
             # Model comparison (if multiple models)
-            if len(result.forecast_results) > 1 and y_test is not None:
+            if len(prediction_series) > 1 and y_test is not None:
                 try:
                     plot_model_comparison(
-                        y_test, result.forecast_results,
+                        y_test, prediction_series,
                         metrics=result.evaluation_results,
                         title="Pipeline Model Comparison",
                         save_path=out_dir / "model_comparison.png",
@@ -126,6 +157,9 @@ def main() -> int:
         "stages_completed": len(result.pipeline_log),
         "validation_passed": result.validation.get("is_valid", None),
         "models_evaluated": list(result.evaluation_results.keys()),
+        "forecast_horizon": config.forecast_horizon,
+        "requested_holdout_size": args.test_size,
+        "evaluated_observations": result.evaluated_observations,
         "evaluation": result.evaluation_results,
         "log": result.pipeline_log,
         "n_plots": n_plots,

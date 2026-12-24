@@ -52,7 +52,7 @@ freq_info: dict = detect_frequency(data)
 # {'inferred_freq': 'D', 'is_regular': True, 'median_delta': Timedelta('1 days')}
 
 patchiness: PatchinessResult = assess_patchiness(data)
-# patchiness.n_gaps, patchiness.mean_gap_size, patchiness.max_gap_size, ...
+# patchiness.n_gaps, patchiness.mean_gap_size, patchiness.longest_gap, ...
 ```
 
 ### Statistics

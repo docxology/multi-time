@@ -106,7 +106,7 @@ Get a namespaced logger instance.
 
 - `test_stationarity(data, alpha) → dict[str, StatTestResult]` — ADF + KPSS (`stationarity.py`)
 - `test_normality(data, alpha) → dict[str, StatTestResult]` — Shapiro-Wilk + Jarque-Bera (`normality.py`)
-- `test_seasonality(data, period, alpha) → StatTestResult` — Seasonality strength (threshold: 0.64) (`seasonality.py`)
+- `test_seasonality(data, period, alpha) → StatTestResult` — Decomposition seasonality strength with permutation-calibrated p-value (`seasonality.py`)
 - `test_heteroscedasticity(data, nlags, alpha) → StatTestResult` — Engle's ARCH test (`seasonality.py`)
 - `test_granger_causality(data_x, data_y, maxlag, alpha) → StatTestResult` — Granger causality (`causality.py`)
 

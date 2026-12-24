@@ -11,7 +11,7 @@
 | `result.py` | `StatTestResult` dataclass (shared by all test modules) |
 | `stationarity.py` | `test_stationarity()` — ADF + KPSS tests |
 | `normality.py` | `test_normality()` — Shapiro-Wilk + Jarque-Bera tests |
-| `seasonality.py` | `test_seasonality()` (decomposition-based) + `test_heteroscedasticity()` (Engle's ARCH) |
+| `seasonality.py` | `test_seasonality()` (decomposition strength + permutation p-value) + `test_heteroscedasticity()` (Engle's ARCH) |
 | `causality.py` | `test_granger_causality()` — Granger causality with F-test across lags |
 | `tests.py` | **Facade** — re-exports all test functions + `StatTestResult` |
 

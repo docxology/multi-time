@@ -26,7 +26,8 @@ class ValidationResult:
     has_duplicates: bool         # Duplicate timestamps
     dtype: str                   # e.g. 'float64'
     index_type: str              # e.g. 'DatetimeIndex'
-    issues: list[str]            # Human-readable issue descriptions
+    warnings: list[str]          # Human-readable warnings
+    errors: list[str]            # Human-readable errors
 
     def to_dict(self) -> dict[str, Any]: ...
 ```
@@ -37,11 +38,12 @@ class ValidationResult:
 @dataclass
 class PatchinessResult:
     n_gaps: int                  # Number of contiguous gap regions
+    total_missing_periods: int   # Total missing periods across gaps
+    gap_sizes: list[int]         # Individual gap sizes in periods
+    longest_gap: int             # Largest gap
     mean_gap_size: float         # Average gap length
-    max_gap_size: int            # Largest gap
-    gap_positions: list[tuple[int, int]]  # (start_idx, end_idx) pairs
-    total_missing: int
-    coverage: float              # 0.0 to 1.0
+    gap_locations: list[tuple[Any, Any]]  # (start, end) timestamps for each gap
+    patchiness_score: float      # 0.0 to 1.0 (missing periods / grid length)
 
     def to_dict(self) -> dict[str, Any]: ...
 ```
@@ -65,11 +67,11 @@ from multi_time.validate import validate_series, detect_frequency, assess_patchi
 data = pd.Series(...)
 val = validate_series(data)
 if not val.is_valid:
-    print(f"Issues: {val.issues}")
+    print(f"Errors: {val.errors}")
 
 freq = detect_frequency(data)
 print(f"Frequency: {freq['inferred_freq']}, Regular: {freq['is_regular']}")
 
 patchiness = assess_patchiness(data)
-print(f"Gaps: {patchiness.n_gaps}, Coverage: {patchiness.coverage:.1%}")
+print(f"Gaps: {patchiness.n_gaps}, Score: {patchiness.patchiness_score:.1%}")
 ```

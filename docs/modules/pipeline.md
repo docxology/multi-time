@@ -57,6 +57,7 @@ result.save("output/pipeline_results.json")
 | `statistical_tests` | `dict` | Test results by category |
 | `forecast_results` | `dict` | Model → predictions |
 | `evaluation_results` | `dict` | Model → metrics |
+| `evaluated_observations` | `int` | Number of held-out observations evaluated |
 | `pipeline_log` | `list[str]` | Timestamped log entries |
 
 ## Related Tests

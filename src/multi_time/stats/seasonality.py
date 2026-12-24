@@ -16,23 +16,42 @@ from multi_time.stats.result import StatTestResult
 logger = logging.getLogger(__name__)
 
 
+def _seasonal_strength(series: pd.Series, period: int) -> tuple[float, float, float]:
+    """Compute additive decomposition strength and component variances."""
+    decomp = seasonal_decompose(series, model="additive", period=period)
+    seasonal_var = float(np.nanvar(decomp.seasonal))
+    residual_var = float(np.nanvar(decomp.resid))
+    total_var = seasonal_var + residual_var
+    strength = 1.0 - (residual_var / total_var) if total_var > 0 else 0.0
+    return strength, seasonal_var, residual_var
+
+
 def test_seasonality(
     data: pd.Series,
     period: int | None = None,
     alpha: float = 0.05,
+    n_permutations: int = 199,
+    random_state: int | None = 0,
 ) -> StatTestResult:
-    """Test for seasonality strength via decomposition.
+    """Test for seasonality using decomposition strength and a permutation test.
 
-    Uses the ratio of seasonal variance to residual+seasonal variance.
-    A value above 0.64 indicates strong seasonality (Wang et al., 2006).
+    The statistic is the additive-decomposition strength
+    ``1 - Var(residual) / Var(seasonal + residual)``. A p-value is calibrated
+    by randomly permuting the series ``n_permutations`` times and measuring how
+    often the permuted strength is at least as large as the observed strength.
+    The Wang et al. (2006) 0.64 threshold is reported in ``details`` as a
+    descriptive heuristic, not as the significance decision.
 
     Args:
         data: Numeric pandas Series.
         period: Seasonal period. Auto-detected if None.
-        alpha: Not directly used but kept for API consistency.
+        alpha: Significance level for the permutation test.
+        n_permutations: Number of random permutations used for the null
+            distribution.
+        random_state: Seed for reproducible permutations.
 
     Returns:
-        StatTestResult with seasonality strength metric.
+        StatTestResult with seasonality strength and permutation p-value.
     """
     clean = data.dropna()
 
@@ -43,38 +62,58 @@ def test_seasonality(
 
     if len(clean) < 2 * period:
         return StatTestResult(
-            test_name="Seasonality Strength",
+            test_name="Seasonality Strength (Permutation Test)",
             statistic=0.0,
             p_value=1.0,
             is_significant=False,
             alpha=alpha,
             interpretation="Series too short for seasonality detection",
+            details={"period": period, "n_permutations": 0},
         )
 
-    decomp = seasonal_decompose(clean, model="additive", period=period)
-    seasonal_var = np.nanvar(decomp.seasonal)
-    residual_var = np.nanvar(decomp.resid)
+    strength, seasonal_var, residual_var = _seasonal_strength(clean, period)
 
-    # Seasonality strength: 1 - Var(R) / Var(S+R)
-    total_var = seasonal_var + residual_var
-    strength = 1.0 - (residual_var / total_var) if total_var > 0 else 0.0
-    is_seasonal = strength > 0.64
+    rng = np.random.default_rng(random_state)
+    values = clean.to_numpy()
+    n_exceed = 0
+    for _ in range(n_permutations):
+        permuted = pd.Series(rng.permutation(values), index=clean.index)
+        perm_strength, _, _ = _seasonal_strength(permuted, period)
+        if perm_strength >= strength:
+            n_exceed += 1
+
+    p_value = (n_exceed + 1) / (n_permutations + 1)
+    is_significant = p_value < alpha
 
     result = StatTestResult(
-        test_name="Seasonality Strength",
+        test_name="Seasonality Strength (Permutation Test)",
         statistic=float(strength),
-        p_value=float(1.0 - strength),
-        is_significant=is_seasonal,
+        p_value=float(p_value),
+        is_significant=is_significant,
         alpha=alpha,
         interpretation=(
-            f"Strong seasonality detected (strength={strength:.4f} > 0.64)"
-            if is_seasonal
-            else f"Weak/no seasonality (strength={strength:.4f} <= 0.64)"
+            f"Seasonality detected (strength={strength:.4f}, "
+            f"permutation p={p_value:.4f} < alpha={alpha})"
+            if is_significant
+            else f"No significant seasonality (strength={strength:.4f}, "
+            f"permutation p={p_value:.4f} >= alpha={alpha})"
         ),
-        details={"period": period, "seasonal_var": float(seasonal_var), "residual_var": float(residual_var)},
+        details={
+            "period": period,
+            "seasonal_var": seasonal_var,
+            "residual_var": residual_var,
+            "n_permutations": n_permutations,
+            "strength_threshold": 0.64,
+            "above_wang_threshold": bool(strength > 0.64),
+        },
     )
 
-    logger.info("Seasonality test: strength=%.4f, period=%d", strength, period)
+    logger.info(
+        "Seasonality test: strength=%.4f, p=%.4f, period=%d",
+        strength,
+        p_value,
+        period,
+    )
     return result
 
 

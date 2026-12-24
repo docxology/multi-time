@@ -75,9 +75,19 @@ class TestSeasonality:
         assert result.statistic > 0.5
         assert result.is_significant
 
+    def test_p_value_is_permutation_calibrated(self, monthly_series):
+        result = check_seasonality(monthly_series, period=12, n_permutations=199)
+        assert result.p_value < 0.05
+        assert result.p_value != pytest.approx(1.0 - result.statistic)
+
+    def test_alpha_controls_significance(self, monthly_series):
+        result = check_seasonality(monthly_series, period=12, alpha=0.0)
+        assert not result.is_significant
+
     def test_random_series_not_seasonal(self, stationary_series):
         result = check_seasonality(stationary_series, period=7)
         assert result.statistic < 0.64
+        assert not result.is_significant
 
     def test_short_series_handled(self, short_series):
         result = check_seasonality(short_series, period=12)
