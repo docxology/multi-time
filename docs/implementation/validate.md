@@ -44,6 +44,7 @@ class PatchinessResult:
     mean_gap_size: float         # Average gap length
     gap_locations: list[tuple[Any, Any]]  # (start, end) timestamps for each gap
     patchiness_score: float      # 0.0 to 1.0 (missing periods / grid length)
+    error: str | None            # Set when gap analysis could not run
 
     def to_dict(self) -> dict[str, Any]: ...
 ```
@@ -52,10 +53,12 @@ class PatchinessResult:
 
 ```python
 detect_frequency(data) → {
-    "inferred_freq": "D",            # pandas offset alias (D, H, W, MS, etc.)
+    "inferred_freq": "D",            # pandas offset alias (D, h, W, MS, etc.)
     "is_regular": True,              # All deltas consistent
-    "median_delta": Timedelta("1 days"),
-    "n_unique_deltas": 1,
+    "median_delta": "1 days 00:00:00",
+    "min_delta": "1 days 00:00:00",
+    "max_delta": "1 days 00:00:00",
+    "delta_std": "0 days 00:00:00",
 }
 ```
 

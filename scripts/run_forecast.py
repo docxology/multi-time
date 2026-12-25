@@ -80,23 +80,56 @@ def main() -> int:
     logger.info("=== Multi-Time Forecast ===")
 
     config = load_config(args.config) if args.config else MultiTimeConfig()
+    out_dir = Path(args.output_dir) if args.output_dir else None
+    if out_dir:
+        out_dir.mkdir(parents=True, exist_ok=True)
     data = load_csv_series(args.input, column=args.column)
     logger.info("Loaded %d observations from %s", len(data), args.input)
 
+    # Train/test split (imputation is fitted on the training split only)
+    requested_holdout_size: int | None = None
+    if args.test_size is not None:
+        if args.test_size <= 0 or args.test_size >= len(data):
+            logger.error(
+                "--test-size must be between 1 and %d, got %d",
+                len(data) - 1,
+                args.test_size,
+            )
+            return 2
+        requested_holdout_size = args.test_size
+        raw_train = data.iloc[: -args.test_size]
+        raw_test = data.iloc[-args.test_size :]
+    else:
+        raw_train = data
+        raw_test = None
+
     # Auto-impute missing values so models that cannot handle NaN work
-    if data.isna().any():
+    if raw_train.isna().any() or (raw_test is not None and raw_test.isna().any()):
         n_missing = int(data.isna().sum())
         from multi_time.transform import build_transform_pipeline, apply_transform
-        pipeline = build_transform_pipeline(["impute"])
-        data = apply_transform(pipeline, data)
-        logger.info("Imputed %d missing values before forecasting", n_missing)
+        impute_pipeline = build_transform_pipeline(["impute"])
+        y_train = apply_transform(impute_pipeline, raw_train)
+        y_test = (
+            apply_transform(impute_pipeline, raw_test, fit=False)
+            if raw_test is not None
+            else None
+        )
+        logger.info("Imputed %d missing values (fit on training split only)", n_missing)
+    else:
+        y_train = raw_train
+        y_test = raw_test
 
     # Ensure DatetimeIndex has freq set (required by many sktime forecasters)
-    if isinstance(data.index, pd.DatetimeIndex) and data.index.freq is None:
-        inferred = pd.infer_freq(data.index)
-        if inferred:
-            data.index = pd.DatetimeIndex(data.index, freq=inferred)
-            logger.info("Set index freq to '%s'", inferred)
+    for series in (y_train, y_test):
+        if (
+            series is not None
+            and isinstance(series.index, pd.DatetimeIndex)
+            and series.index.freq is None
+        ):
+            inferred = pd.infer_freq(series.index)
+            if inferred:
+                series.index = pd.DatetimeIndex(series.index, freq=inferred)
+                logger.info("Set index freq to '%s'", inferred)
 
     # Determine model list
     model_names: list[str] = []
@@ -107,20 +140,21 @@ def main() -> int:
     else:
         model_names = ["naive"]  # default
 
-    # Train/test split
-    if args.test_size and args.test_size < len(data):
-        y_train = data.iloc[: -args.test_size]
-        y_test = data.iloc[-args.test_size:]
-    else:
-        y_train = data
-        y_test = None
-
-    fh = args.horizon
+    fh = len(y_test) if y_test is not None else args.horizon
+    if y_test is not None and args.horizon != len(y_test):
+        logger.info(
+            "Forecast horizon set to %d to cover the full %d-row holdout (was %d)",
+            fh,
+            len(y_test),
+            args.horizon,
+        )
 
     # ── FORECAST (all models) ────────────────────────────────────────────────────
     model_results: dict[str, dict] = {}
     all_predictions: dict[str, pd.Series] = {}
     all_intervals: dict[str, pd.DataFrame | None] = {}
+    evaluated_observations = 0
+    metric_names = tuple(dict.fromkeys(config.metrics))
 
     for model_name in model_names:
         try:
@@ -144,15 +178,18 @@ def main() -> int:
                     metrics = evaluate_forecast(
                         y_test.loc[common_idx], preds.loc[common_idx],
                         metrics_list=config.metrics,
+                        y_train=y_train,
                     )
+                    evaluated_observations = max(evaluated_observations, len(common_idx))
 
             model_results[model_name] = metrics
             logger.info(
-                "[FORECAST] %s: MAE=%.4f, RMSE=%.4f, MAPE=%.4f",
+                "[FORECAST] %s: %s",
                 model_name,
-                metrics.get("mae", float("nan")),
-                metrics.get("rmse", float("nan")),
-                metrics.get("mape", float("nan")),
+                ", ".join(
+                    f"{name.upper()}={metrics.get(name, float('nan')):.4f}"
+                    for name in metric_names
+                ),
             )
         except Exception as e:
             logger.warning("[FORECAST] %s failed: %s", model_name, e)
@@ -171,19 +208,29 @@ def main() -> int:
                     ens_metrics = evaluate_forecast(
                         y_test.loc[common_idx], ens_preds.loc[common_idx],
                         metrics_list=config.metrics,
+                        y_train=y_train,
                     )
+                    evaluated_observations = max(evaluated_observations, len(common_idx))
                     model_results["ensemble"] = ens_metrics
                     logger.info("[FORECAST] ensemble: MAE=%.4f", ens_metrics.get("mae", float("nan")))
         except Exception as e:
             logger.warning("[FORECAST] ensemble failed: %s", e)
 
     # Determine best model
+    primary_metric = (
+        "mae" if "mae" in metric_names else (metric_names[0] if metric_names else "mae")
+    )
     best_model = None
     if all_predictions and y_test is not None:
         valid_models = [k for k in model_results if "error" not in model_results[k] and model_results[k]]
         if valid_models:
-            best_model = min(valid_models, key=lambda k: model_results[k].get("mae", float("inf")))
-            logger.info("[BEST] %s (MAE=%.4f)", best_model, model_results[best_model].get("mae", 0))
+            best_model = min(valid_models, key=lambda k: model_results[k].get(primary_metric, float("inf")))
+            logger.info(
+                "[BEST] %s (%s=%.4f)",
+                best_model,
+                primary_metric.upper(),
+                model_results[best_model].get(primary_metric, 0),
+            )
 
     # ── TEMPORAL CV (optional evaluation summary) ────────────────────────────────
     cv_summary: dict = {}
@@ -204,10 +251,7 @@ def main() -> int:
     # ── VISUALIZE ────────────────────────────────────────────────────────────────
     n_plots = 0
     if HAS_VIZ and not args.no_plots:
-        out_dir = Path(args.output_dir) if args.output_dir else None
         if out_dir:
-            out_dir.mkdir(parents=True, exist_ok=True)
-
             # 1. Best model forecast with intervals
             if best_model and best_model in all_predictions:
                 plot_forecast(
@@ -271,6 +315,9 @@ def main() -> int:
     results: dict = {
         "model_names": model_names,
         "horizon": fh,
+        "forecast_horizon": fh,
+        "requested_holdout_size": requested_holdout_size,
+        "evaluated_observations": evaluated_observations,
         "n_train": len(y_train),
         "n_test": len(y_test) if y_test is not None else 0,
         "models": model_results,
@@ -287,25 +334,33 @@ def main() -> int:
     print(json.dumps(results, indent=2, default=str))
 
     json_path = args.output
-    if not json_path and args.output_dir:
-        json_path = str(Path(args.output_dir) / "forecast_results.json")
+    if not json_path and out_dir:
+        json_path = str(out_dir / "forecast_results.json")
     if json_path:
+        Path(json_path).parent.mkdir(parents=True, exist_ok=True)
         with open(json_path, "w") as f:
             json.dump(results, f, indent=2, default=str)
         logger.info("Results saved to %s", json_path)
 
     # Print summary table
     if model_results:
+        columns = {name.upper(): max(8, len(name)) for name in metric_names}
+        headings = " ".join(f"{name:>{width}}" for name, width in columns.items())
+        dividers = " ".join("-" * width for width in columns.values())
         print(f"\n{'='*60}")
         print(f" Forecast Results")
         print(f"{'='*60}")
-        print(f" {'Model':<20s} {'MAE':>8s} {'RMSE':>8s} {'MAPE':>8s}")
-        print(f" {'-'*20} {'-'*8} {'-'*8} {'-'*8}")
+        print(f" {'Model':<20s} {headings}")
+        print(f" {'-'*20} {dividers}")
         for name, res in model_results.items():
             if "error" in res:
                 print(f" {name:<20s} {'ERROR':>8s}")
             else:
-                print(f" {name:<20s} {res.get('mae', 0):>8.4f} {res.get('rmse', 0):>8.4f} {res.get('mape', 0):>8.4f}")
+                values = " ".join(
+                    f"{res.get(metric, float('nan')):>{width}.4f}"
+                    for metric, width in ((m, columns[m.upper()]) for m in metric_names)
+                )
+                print(f" {name:<20s} {values}")
         if best_model:
             print(f"\n Best: {best_model}")
         if cv_summary:

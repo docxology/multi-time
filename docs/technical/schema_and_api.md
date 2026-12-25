@@ -93,6 +93,7 @@ Required: first column parseable as datetime. At least one numeric column.
     "naive": {"mae": 2.1, "mse": 6.5, "mape": 0.04},
     "theta": {"mae": 1.8, "mse": 5.2, "mape": 0.03}
   },
+  "evaluated_observations": 12,
   "pipeline_log": ["[VALIDATE] Starting...", "..."]
 }
 ```

@@ -222,19 +222,22 @@ def main() -> int:
     logger.info("[TEST] Seasonality: %s", seasonal.interpretation)
     logger.info("[TEST] ARCH: %s (p=%.4f)", hetero.interpretation, hetero.p_value)
 
-    # ── 5. TRANSFORM (impute if needed) ─────────────────────────────────────────
-    if data.isna().any():
+    # ── 5. SPLIT + TRANSFORM (impute fit on the training split only) ────────────
+    test_size = max(1, int(len(data) * args.test_fraction))
+    test_size = min(test_size, args.horizon)
+    raw_train = data.iloc[:-test_size]
+    raw_test = data.iloc[-test_size:]
+
+    if raw_train.isna().any() or raw_test.isna().any():
         pipeline = build_transform_pipeline(["impute"])
-        data_clean = apply_transform(pipeline, data)
+        y_train = apply_transform(pipeline, raw_train)
+        y_test = apply_transform(pipeline, raw_test, fit=False)
         logger.info("[TRANSFORM] Imputed %d missing values", data.isna().sum())
     else:
-        data_clean = data
+        y_train = raw_train
+        y_test = raw_test
 
     # ── 6. FORECAST ─────────────────────────────────────────────────────────────
-    test_size = max(1, int(len(data_clean) * args.test_fraction))
-    test_size = min(test_size, args.horizon)
-    y_train = data_clean.iloc[:-test_size]
-    y_test = data_clean.iloc[-test_size:]
     fh = len(y_test)
     logger.info("[FORECAST] train=%d, test=%d, fh=%d", len(y_train), len(y_test), fh)
 
@@ -249,7 +252,9 @@ def main() -> int:
         try:
             f = create_forecaster(model_name)
             preds = run_forecast(f, y_train, fh=fh)
-            metrics = evaluate_forecast(y_test, preds, metrics_list=config.metrics)
+            metrics = evaluate_forecast(
+                y_test, preds, metrics_list=config.metrics, y_train=y_train
+            )
             model_results[model_name] = metrics
             all_predictions[model_name] = preds
 
@@ -275,7 +280,9 @@ def main() -> int:
         try:
             ens = create_ensemble(model_names)
             ens_preds = run_forecast(ens, y_train, fh=fh)
-            ens_metrics = evaluate_forecast(y_test, ens_preds, metrics_list=config.metrics)
+            ens_metrics = evaluate_forecast(
+                y_test, ens_preds, metrics_list=config.metrics, y_train=y_train
+            )
             model_results["ensemble"] = ens_metrics
             all_predictions["ensemble"] = ens_preds
             all_intervals["ensemble"] = None

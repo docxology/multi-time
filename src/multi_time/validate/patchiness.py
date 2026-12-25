@@ -28,6 +28,7 @@ class PatchinessResult:
         mean_gap_size: Average gap size.
         gap_locations: List of (start, end) tuples for each gap.
         patchiness_score: 0-1 score (0 = no gaps, 1 = entirely gaps).
+        error: Machine-readable reason when gap analysis could not run.
     """
 
     n_gaps: int = 0
@@ -37,6 +38,7 @@ class PatchinessResult:
     mean_gap_size: float = 0.0
     gap_locations: list[tuple[Any, Any]] = field(default_factory=list)
     patchiness_score: float = 0.0
+    error: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
         """Convert to dictionary."""
@@ -48,6 +50,7 @@ class PatchinessResult:
             "mean_gap_size": round(self.mean_gap_size, 4),
             "gap_locations": [(str(s), str(e)) for s, e in self.gap_locations],
             "patchiness_score": round(self.patchiness_score, 4),
+            "error": self.error,
         }
 
 
@@ -83,6 +86,7 @@ def assess_patchiness(
         freq = freq_info.get("inferred_freq")
         if freq is None:
             logger.warning("Could not detect frequency for patchiness analysis")
+            result.error = "frequency_not_detected"
             return result
 
     # Create regular grid and find gaps
@@ -90,6 +94,7 @@ def assess_patchiness(
         full_index = pd.date_range(start=data.index.min(), end=data.index.max(), freq=freq)
     except ValueError as e:
         logger.error("Failed to create regular grid: %s", e)
+        result.error = f"invalid_frequency:{freq}"
         return result
 
     is_missing = data.reindex(full_index).isna().to_numpy()

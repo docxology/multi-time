@@ -148,7 +148,7 @@ Get a namespaced logger instance.
 
 ### Forecasting (`forecasters.py`)
 
-- `run_forecast(forecaster, y_train, fh, X) → Series` — Fit + predict
+- `run_forecast(forecaster, y_train, fh, X, X_future) → Series` — Fit + predict
 
 ### Evaluation & Tuning (`evaluation.py`)
 
@@ -157,9 +157,9 @@ Get a namespaced logger instance.
 
 ### Probabilistic (`probabilistic.py`)
 
-- `predict_intervals(forecaster, y, fh, coverage) → DataFrame`
-- `predict_quantiles(forecaster, y, fh, alpha) → DataFrame`
-- `predict_variance(forecaster, y, fh) → DataFrame`
+- `predict_intervals(forecaster, y, fh, coverage, X, X_future) → DataFrame`
+- `predict_quantiles(forecaster, y, fh, alpha, X, X_future) → DataFrame`
+- `predict_variance(forecaster, y, fh, X, X_future) → DataFrame`
 - `create_probabilistic_forecaster(name, **params) → BaseForecaster`
 - `fit_distribution(data, distributions) → dict` — Fit parametric distributions with AIC/BIC ranking
 

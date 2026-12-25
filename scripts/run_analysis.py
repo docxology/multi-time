@@ -137,6 +137,7 @@ def main() -> int:
     logger.info("[TEST] ARCH: %s (p=%.4f)", hetero.interpretation, hetero.p_value)
 
     # ── 6. VISUALIZE (17 of the 19 functions) ────────────────────────────────────
+    acf_data = summary["acf_pacf"]
     n_plots = 0
     if HAS_VIZ and not args.no_plots:
         logger.info("[VISUALIZE] Generating all analysis plots...")
@@ -164,7 +165,6 @@ def main() -> int:
         n_plots += 1
 
         # 5. ACF/PACF
-        acf_data = summary["acf_pacf"]
         plot_acf_pacf(
             acf_data["acf_values"], acf_data["pacf_values"],
             nlags=acf_data["nlags"], save_path=plots_dir / "05_acf_pacf.png",

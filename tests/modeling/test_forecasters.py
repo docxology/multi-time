@@ -46,6 +46,21 @@ class TestCreateForecaster:
         expected = {"naive", "exp_smoothing", "theta", "poly_trend", "auto_arima", "sarimax"}
         assert expected == set(FORECASTER_REGISTRY.keys())
 
+    def test_auto_arima_falls_back_when_pmdarima_missing(self, daily_series):
+        import importlib.util
+
+        f = create_forecaster("auto_arima")
+        if importlib.util.find_spec("pmdarima") is None:
+            from sktime.forecasting.exp_smoothing import ExponentialSmoothing
+
+            assert isinstance(f, ExponentialSmoothing)
+            preds = run_forecast(f, daily_series, fh=3)
+            assert len(preds) == 3
+        else:
+            from sktime.forecasting.arima import AutoARIMA
+
+            assert isinstance(f, AutoARIMA)
+
 
 class TestRunForecast:
     """Tests for run_forecast."""

@@ -51,6 +51,9 @@ def main() -> int:
     logger.info("=== Multi-Time Validation ===")
 
     config = load_config(args.config) if args.config else MultiTimeConfig()
+    out_dir = Path(args.output_dir) if args.output_dir else None
+    if out_dir:
+        out_dir.mkdir(parents=True, exist_ok=True)
     data = load_csv_series(args.input, column=args.column)
     logger.info("Loaded %d observations from %s", len(data), args.input)
 
@@ -74,10 +77,7 @@ def main() -> int:
     # ── VISUALIZE ───────────────────────────────────────────────────────────────
     n_plots = 0
     if HAS_VIZ and not args.no_plots:
-        out_dir = Path(args.output_dir) if args.output_dir else None
         if out_dir:
-            out_dir.mkdir(parents=True, exist_ok=True)
-
             # Validation summary dashboard
             plot_validation_summary(
                 data,
@@ -104,9 +104,10 @@ def main() -> int:
     print(json.dumps(results, indent=2, default=str))
 
     json_path = args.output
-    if not json_path and args.output_dir:
-        json_path = str(Path(args.output_dir) / "validation_results.json")
+    if not json_path and out_dir:
+        json_path = str(out_dir / "validation_results.json")
     if json_path:
+        Path(json_path).parent.mkdir(parents=True, exist_ok=True)
         with open(json_path, "w") as f:
             json.dump(results, f, indent=2, default=str)
         logger.info("Results saved to %s", json_path)
