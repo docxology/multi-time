@@ -15,6 +15,63 @@ from multi_time.stats.result import StatTestResult
 
 logger = logging.getLogger(__name__)
 
+# Seasonal period implied by a pandas frequency alias. Keys are the normalized
+# lower-case base code (weekday suffixes such as ``W-MON`` are stripped first).
+_FREQ_TO_PERIOD: dict[str, int] = {
+    "s": 60,
+    "sec": 60,
+    "min": 60,
+    "t": 60,
+    "h": 24,
+    "d": 7,
+    "b": 5,
+    "w": 52,
+    "m": 12,
+    "ms": 12,
+    "me": 12,
+    "bm": 12,
+    "q": 4,
+    "qs": 4,
+    "qe": 4,
+    "bq": 4,
+    "bqs": 4,
+    "bqe": 4,
+    "y": 1,
+    "ys": 1,
+    "ye": 1,
+    "a": 1,
+    "as": 1,
+    "ae": 1,
+}
+
+
+def infer_seasonal_period(index: pd.Index, default: int = 12) -> int:
+    """Infer a seasonal period from a datetime-like index.
+
+    Normalizes pandas frequency aliases (legacy uppercase codes as well as
+    modern codes such as ``h``, ``min``, ``s``, ``ME``, ``QE``, ``YE`` and
+    weekday-qualified weekly codes like ``W-MON``) before mapping them to a
+    seasonal cycle length.
+
+    Args:
+        index: Index of the time series.
+        default: Period returned when the frequency cannot be inferred or is
+            not recognised.
+
+    Returns:
+        Seasonal period length.
+    """
+    try:
+        freq = pd.infer_freq(index)
+    except (TypeError, ValueError):
+        freq = None
+
+    if not freq:
+        return default
+
+    base = freq.strip().split("-")[0].lower()
+    return _FREQ_TO_PERIOD.get(base, default)
+
 
 def _seasonal_strength(series: pd.Series, period: int) -> tuple[float, float, float]:
     """Compute additive decomposition strength and component variances."""
@@ -56,9 +113,7 @@ def test_seasonality(
     clean = data.dropna()
 
     if period is None:
-        freq = pd.infer_freq(clean.index)
-        period_map = {"H": 24, "D": 7, "B": 5, "W": 52, "MS": 12, "M": 12, "QS": 4, "Q": 4}
-        period = period_map.get(freq, 12) if freq else 12
+        period = infer_seasonal_period(clean.index)
 
     if len(clean) < 2 * period:
         return StatTestResult(

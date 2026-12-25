@@ -322,7 +322,7 @@ class MultiTimePipeline:
             self._log("TRANSFORM", "Inverse-transformed forecasts to the original target scale")
 
         if y_test is not None and predictions:
-            self.evaluate(y_test, predictions, y_train=y_transformed)
+            self.evaluate(y_test, predictions, y_train=y_train)
 
         if self.config.output_dir:
             output_path = Path(self.config.output_dir) / "pipeline_results.json"

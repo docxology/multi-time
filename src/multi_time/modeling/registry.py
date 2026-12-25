@@ -4,6 +4,7 @@ Forecaster registry and factory.
 
 from __future__ import annotations
 
+import importlib.util
 import logging
 from typing import Any
 
@@ -41,6 +42,9 @@ def _create_poly_trend(**kwargs: Any) -> PolynomialTrendForecaster:
 
 def _create_auto_arima(**kwargs: Any) -> BaseForecaster:
     """Create AutoARIMA (requires pmdarima)."""
+    if importlib.util.find_spec("pmdarima") is None:
+        logger.warning("pmdarima not installed; falling back to ExponentialSmoothing")
+        return _create_exp_smoothing(**kwargs)
     try:
         from sktime.forecasting.arima import AutoARIMA
         return AutoARIMA(

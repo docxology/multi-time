@@ -194,15 +194,9 @@ def main() -> int:
                     name, val.is_valid, freq["inferred_freq"], val.missing_pct)
 
     # ── 3. HARMONIZE ────────────────────────────────────────────────────────────
-    # Clean NaN before harmonization
-    clean_series = {}
-    for name, s in raw_series.items():
-        if s.isna().any():
-            pipeline = build_transform_pipeline(["impute"])
-            clean_series[name] = apply_transform(pipeline, s)
-        else:
-            clean_series[name] = s
-
+    # Harmonize raw series (resample + ffill are causal) so holdout values do
+    # not influence the training data used for forecasting.
+    clean_series = dict(raw_series)
     harmonized = harmonize_frequencies(
         list(clean_series.values()),
         target_freq=args.harmonize_freq,
@@ -244,8 +238,16 @@ def main() -> int:
             continue
 
         test_size = max(1, min(args.horizon, int(len(clean) * args.test_fraction)))
-        y_train = clean.iloc[:-test_size]
-        y_test = clean.iloc[-test_size:]
+        raw_train = clean.iloc[:-test_size]
+        raw_test = clean.iloc[-test_size:]
+
+        if raw_train.isna().any() or raw_test.isna().any():
+            pipeline = build_transform_pipeline(["impute"])
+            y_train = apply_transform(pipeline, raw_train)
+            y_test = apply_transform(pipeline, raw_test, fit=False)
+        else:
+            y_train = raw_train
+            y_test = raw_test
         fh = len(y_test)
 
         series_preds = {}

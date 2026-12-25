@@ -59,7 +59,7 @@ def detect_frequency(data: pd.Series | pd.DataFrame) -> dict[str, Any]:
         if result["inferred_freq"] is None:
             median_td = deltas.median()
             if median_td <= pd.Timedelta(hours=2):
-                result["inferred_freq"] = "H"
+                result["inferred_freq"] = "h"
             elif median_td <= pd.Timedelta(days=2):
                 result["inferred_freq"] = "D"
             elif median_td <= pd.Timedelta(days=8):

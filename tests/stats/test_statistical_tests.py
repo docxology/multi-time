@@ -93,6 +93,22 @@ class TestSeasonality:
         result = check_seasonality(short_series, period=12)
         assert "too short" in result.interpretation.lower()
 
+    def test_auto_period_for_hourly_series(self):
+        from multi_time.data import generate_hourly_series
+
+        series = generate_hourly_series(n=480, seed=0)
+        result = check_seasonality(series)
+        assert result.details["period"] == 24
+        assert result.is_significant
+
+    def test_auto_period_for_weekly_series(self):
+        from multi_time.data import generate_weekly_series
+
+        series = generate_weekly_series(n=156, seed=0)
+        result = check_seasonality(series)
+        assert result.details["period"] == 52
+        assert result.is_significant
+
 
 class TestHeteroscedasticity:
     """Tests for test_heteroscedasticity."""

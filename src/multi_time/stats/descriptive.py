@@ -156,13 +156,12 @@ def compute_seasonal_decomposition(
     """
     from statsmodels.tsa.seasonal import seasonal_decompose
 
+    from multi_time.stats.seasonality import infer_seasonal_period
+
     clean = data.dropna()
 
     if period is None:
-        # Heuristic period detection
-        freq = pd.infer_freq(clean.index)
-        period_map = {"H": 24, "D": 7, "B": 5, "W": 52, "MS": 12, "M": 12, "QS": 4, "Q": 4}
-        period = period_map.get(freq, 12) if freq else 12
+        period = infer_seasonal_period(clean.index)
         logger.info("Auto-detected seasonal period: %d", period)
 
     if len(clean) < 2 * period:

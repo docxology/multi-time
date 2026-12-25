@@ -128,6 +128,30 @@ class TestAssessPatchiness:
         assert isinstance(d, dict)
         assert "n_gaps" in d
 
+    def test_irregular_hourly_reports_gaps(self):
+        dates = pd.date_range("2023-01-01", periods=48, freq="h")
+        kept = dates.delete([10, 11, 30])
+        series = pd.Series(np.arange(len(kept), dtype=float), index=kept)
+
+        freq = detect_frequency(series)
+        assert freq["inferred_freq"] == "h"
+        pd.date_range(start=series.index.min(), end=series.index.max(), freq=freq["inferred_freq"])
+
+        result = assess_patchiness(series)
+        assert result.error is None
+        assert result.n_gaps == 2
+        assert result.total_missing_periods == 3
+        assert result.patchiness_score > 0
+
+    def test_invalid_frequency_reports_error(self):
+        dates = pd.date_range("2023-01-01", periods=5, freq="D")
+        series = pd.Series(np.arange(5, dtype=float), index=dates)
+
+        result = assess_patchiness(series, freq="H")
+
+        assert result.n_gaps == 0
+        assert result.error == "invalid_frequency:H"
+
 
 class TestHarmonizeFrequencies:
     """Tests for harmonize_frequencies."""

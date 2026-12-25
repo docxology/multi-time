@@ -147,7 +147,7 @@ class TestTransformedForecastEvaluation:
         with pytest.raises(ValueError, match="inverted"):
             pipeline.run(daily_series)
 
-    def test_scaled_metric_uses_transformed_training_history(self):
+    def test_scaled_metric_uses_original_scale_training_history(self):
         from sktime.performance_metrics.forecasting import MeanAbsoluteScaledError
 
         np.random.seed(7)
@@ -168,8 +168,8 @@ class TestTransformedForecastEvaluation:
         predictions = pd.Series(result.forecast_results["naive"])
         y_transformed = pipeline.transform(train)
         scorer = MeanAbsoluteScaledError()
-        expected = float(scorer(test, predictions, y_train=y_transformed))
-        raw_history = float(scorer(test, predictions, y_train=train))
+        expected = float(scorer(test, predictions, y_train=train))
+        transformed_history = float(scorer(test, predictions, y_train=y_transformed))
 
         assert result.evaluation_results["naive"]["mase"] == pytest.approx(expected)
-        assert expected != pytest.approx(raw_history)
+        assert expected != pytest.approx(transformed_history)
