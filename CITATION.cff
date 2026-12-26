@@ -9,3 +9,5 @@ authors:
 repository-code: "https://github.com/docxology/multi-time"
 abstract: "Multi-frequency time series toolkit on sktime — handles patchy and irregular series with frequency detection, gap analysis, ADF/KPSS stationarity and Granger causality tests, then forecasts via Naive, Exponential Smoothing, Theta, AutoARIMA, SARIMAX, and ensembles scored by MAE/MAPE/MASE/RMSSE, with a pytest suite."
 license: MIT
+version: "0.2.0"
+date-released: "2026-12-25"
