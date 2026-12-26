@@ -8,8 +8,9 @@
   },
   "codeRepository": "https://github.com/docxology/multi-time",
   "datePublished": "2026-12-25",
-  "description": "Python toolkit for loading, validating, transforming and forecasting indexed time series.",
-  "license": "MIT",
+  "description": "Comprehensive multi-frequency time series analysis toolkit built on the sktime ecosystem",
+  "license": "https://spdx.org/licenses/MIT",
   "name": "multi-time",
-  "version": "0.2.0"
+  "version": "0.2.0",
+  "dateModified": "2026-12-26"
 }

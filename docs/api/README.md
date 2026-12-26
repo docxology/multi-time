@@ -1,12 +1,12 @@
-# Multi-Time API index
+# API reference — multi-time
 
-Use the [package API reference](../api_reference.md) for the full module
-listing and the [module guides](../modules/README.md) for working examples.
+This directory documents the public Python API surface of multi-time.
 
-- [Configuration and logging](../implementation/config.md) covers
-  `MultiTimeConfig`, `load_config`, `setup_logging`, and `get_logger`.
-- [Forecast evaluation](../implementation/evaluate.md) covers metric
-  selection, training input, default metrics, and error handling.
-- The [CLI reference](../guides/scripts_reference.md) lists local command
-  entry points. The [manuscript workflow](../rendering.md) uses a fixed
-  synthetic forecast to produce its report and figure.
+- [index.md](index.md) — generated module, class, and function reference with signatures and docstrings.
+
+`index.md` is generated from the source by `scripts/build_api_docs.py` (AST-based, no imports or network required). Do not hand-edit it; regenerate after changing public modules or docstrings:
+
+```bash
+python scripts/build_api_docs.py --root . --write
+python scripts/build_api_docs.py --root . --check
+```
