@@ -52,3 +52,11 @@ Per-subpackage documentation with module maps, function tables, and test referen
 | [guides/visualization_and_analysis.md](guides/visualization_and_analysis.md) | Overlays, decomposition, diagnostics, forecast plots |
 | [guides/modeling_guide.md](guides/modeling_guide.md) | Baselines → ARIMA → ensemble → probabilistic |
 | [guides/scripts_reference.md](guides/scripts_reference.md) | CLI scripts with full option reference |
+
+## Repository-standard documentation
+
+- [Documentation index](documentation-index.md) — complete index of documents under `docs/`.
+- [Repository standard](repository-standard.md) — the docxology public-repository standard followed here.
+- [Verification](verification.md) — exact reproducible verification commands and what they prove.
+- Guides: [getting started](guides/getting-started.md), [testing](guides/testing.md), [manuscript rendering](guides/manuscript-rendering.md), [versioning and releases](guides/versioning-and-releases.md).
+- [Manuscript](manuscript/README.md) · [API reference](api/README.md) · [Release notes v0.2.0](releases/v0.2.0.md)
