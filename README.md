@@ -17,3 +17,7 @@ forecast evaluation, and plotting.
 - [Testing guide](docs/testing.md) and [CI workflow definition](.github/workflows/ci.yml)
 
 [MIT](LICENSE).
+
+## Citation
+
+See [CITATION.cff](CITATION.cff) for citation metadata.

@@ -1,0 +1,15 @@
+{
+  "@context": "https://schema.org/",
+  "@type": "SoftwareSourceCode",
+  "author": {
+    "@id": "https://orcid.org/0000-0001-6232-9096",
+    "@type": "Person",
+    "name": "Daniel Ari Friedman"
+  },
+  "codeRepository": "https://github.com/docxology/multi-time",
+  "datePublished": "2026-12-25",
+  "description": "Python toolkit for loading, validating, transforming and forecasting indexed time series.",
+  "license": "MIT",
+  "name": "multi-time",
+  "version": "0.2.0"
+}
