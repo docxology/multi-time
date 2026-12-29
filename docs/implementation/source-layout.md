@@ -1,6 +1,6 @@
 # src/
 
-Source root for the `multi-time` package (v0.2.0). Contains the `multi_time` Python package. This package is built explicitly as a robust wrapper around the `sktime` ecosystem, incorporating state-of-the-art implementations (e.g., `AutoARIMA`, `EnsembleForecaster`, ML Reductions via `make_reduction`, and exhaustive metric registries).
+Source root for the `multi-time` package (v2026.12.29). Contains the `multi_time` Python package. This package is built explicitly as a robust wrapper around the `sktime` ecosystem, incorporating state-of-the-art implementations (e.g., `AutoARIMA`, `EnsembleForecaster`, ML Reductions via `make_reduction`, and exhaustive metric registries).
 
 ## Structure
 

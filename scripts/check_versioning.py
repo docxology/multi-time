@@ -3,7 +3,7 @@
 
 Checks pyproject.toml (or package.json for Node repositories),
 package ``__version__`` when a package is present, CITATION.cff, and the
-newest released heading in CHANGELOG.md.
+newest numbered heading in CHANGELOG.md.
 """
 
 from __future__ import annotations
