@@ -1,6 +1,6 @@
 # multi_time
 
-Root Python package for multi-frequency time series analysis. v0.2.0.
+Root Python package for multi-frequency time series analysis. v2026.12.29.
 
 ## Public API — 63 Exported Symbols
 
