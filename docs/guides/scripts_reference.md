@@ -145,6 +145,9 @@ uv run python scripts/run_end_to_end.py --type configurable --n 500 \
 | `--no-plots` | off | Skip visualization |
 | `--test-fraction` | `0.15` | Test set fraction |
 
+The generated `e2e_report.json` records the generator's `seed` and the actual
+`holdout_size` after applying the horizon limit to the requested test fraction.
+
 ---
 
 ## Multi-Series Coordination
@@ -169,6 +172,12 @@ uv run python scripts/run_multi_series.py --n-series 4 --harmonize-freq D --mode
 ## Reports and plots
 
 `run_pipeline.py` writes `pipeline_result.json` and `pipeline_summary.json`.
+The summary counts validation, description, statistical testing and transformation
+once each when they return. Forecasting adds one stage if a model returns predictions
+on the original scale. Evaluation adds one if at least one holdout metric is finite.
+Thus `stages_completed` reaches five without a holdout and six with successful
+evaluation. Per-model messages and failures remain in `log`.
+
 `run_analysis.py` writes `analysis_report.json`, and `run_multi_series.py`
 writes input CSVs and `multi_series_report.json`. With an output directory,
 `run_forecast.py` writes `forecast_results.json` unless `--output` overrides

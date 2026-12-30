@@ -8,6 +8,12 @@ All notable changes to this project are documented here.
 
 - Add a public repository manifest and a test that checks for accidental attribution or private file references.
 
+### Fixed
+
+- Record the generator seed and measured holdout size in the synthetic example report.
+- Derive significant ACF and PACF lags from their individual confidence intervals (#55).
+- Count completed pipeline stages independently of model and diagnostic messages (#54).
+
 ## [2026.12.29] (planned)
 
 ### Changed

@@ -79,7 +79,8 @@ def compute_acf_pacf(
 
     Returns:
         Dict with keys: acf_values, pacf_values, acf_ci, pacf_ci,
-        significant_acf_lags, significant_pacf_lags.
+        significant_acf_lags, significant_pacf_lags. Each list contains
+        positive lags whose individual confidence interval excludes zero.
     """
     clean = data.dropna().values
 
@@ -90,10 +91,17 @@ def compute_acf_pacf(
     acf_values, acf_ci = acf(clean, nlags=nlags, alpha=alpha)
     pacf_values, pacf_ci = pacf(clean, nlags=nlags, alpha=alpha)
 
-    # Identify significant lags (outside confidence interval)
-    ci_width = 1.96 / np.sqrt(len(clean))
-    sig_acf = [int(i) for i in range(1, len(acf_values)) if abs(acf_values[i]) > ci_width]
-    sig_pacf = [int(i) for i in range(1, len(pacf_values)) if abs(pacf_values[i]) > ci_width]
+    # statsmodels centers each interval on the estimate, with lag-specific
+    # Bartlett widths for the ACF. Lag zero is the series compared with itself.
+    def significant_lags(intervals: np.ndarray) -> list[int]:
+        return [
+            lag
+            for lag, (lower, upper) in enumerate(intervals[1:], start=1)
+            if lower > 0 or upper < 0
+        ]
+
+    sig_acf = significant_lags(acf_ci)
+    sig_pacf = significant_lags(pacf_ci)
 
     result = {
         "acf_values": acf_values.tolist(),

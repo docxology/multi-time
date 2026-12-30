@@ -154,7 +154,7 @@ def main() -> int:
 
     # ── EXPORT ──────────────────────────────────────────────────────────────────
     summary = {
-        "stages_completed": len(result.pipeline_log),
+        "stages_completed": len(result.completed_stages),
         "validation_passed": result.validation.get("is_valid", None),
         "models_evaluated": list(result.evaluation_results.keys()),
         "forecast_horizon": config.forecast_horizon,

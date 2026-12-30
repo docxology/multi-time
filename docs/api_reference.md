@@ -97,7 +97,7 @@ Get a namespaced logger instance.
 ### Descriptive (`descriptive.py`)
 
 - `compute_descriptive_stats(data) → dict` — Mean, std, var, skew, kurtosis, quantiles, IQR, range, CV
-- `compute_acf_pacf(data, nlags, alpha) → dict` — ACF/PACF with significant lag detection
+- `compute_acf_pacf(data, nlags, alpha) → dict` — ACF/PACF with positive lag indices whose per-lag confidence intervals exclude zero at the requested `alpha`
 - `compute_rolling_stats(data, window) → DataFrame` — Rolling mean, std, min, max, median
 - `compute_seasonal_decomposition(data, period, model) → dict` — Trend, seasonal, residual via STL
 - `summarize_series(data, nlags, rolling_window) → dict` — Full summary combining all descriptive

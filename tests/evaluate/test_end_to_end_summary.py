@@ -21,6 +21,7 @@ def test_end_to_end_reports_default_metrics(tmp_path):
     ]
     result = subprocess.run(command, cwd=REPO, capture_output=True, text=True, check=True)
     report = json.loads((tmp_path / "e2e_report.json").read_text())
+    assert (report["seed"], report["holdout_size"]) == (42, 12)
     recorded = report["models"]["naive"]
 
     assert list(recorded) == ["mae", "mse", "mape"]
@@ -33,6 +34,24 @@ def test_end_to_end_reports_default_metrics(tmp_path):
     assert "[FORECAST] naive: MAE=1.6894, MSE=4.6293, MAPE=0.0910" in (
         result.stdout + result.stderr
     )
+
+
+def test_end_to_end_records_seed_and_fraction_limited_holdout(tmp_path):
+    subprocess.run(
+        [
+            sys.executable, str(SCRIPT),
+            "--type", "daily", "--n", "90", "--seed", "17", "--models", "naive",
+            "--horizon", "20", "--test-fraction", "0.1", "--no-plots",
+            "-o", str(tmp_path),
+        ],
+        cwd=REPO,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    report = json.loads((tmp_path / "e2e_report.json").read_text())
+    assert report["seed"] == 17
+    assert report["holdout_size"] == 9
 
 
 def test_manuscript_demo_stages_report_and_bound_forecast(tmp_path):
@@ -48,6 +67,7 @@ def test_manuscript_demo_stages_report_and_bound_forecast(tmp_path):
     report_file = output / "reports/software-demo.json"
     assert report_file.read_bytes() == (output / "demo/e2e_report.json").read_bytes()
     report = json.loads(report_file.read_text())
+    assert (report["seed"], report["holdout_size"]) == (42, 12)
     assert (report["generator"], report["n_observations"], report["best_model"]) == (
         "daily", 90, "naive",
     )

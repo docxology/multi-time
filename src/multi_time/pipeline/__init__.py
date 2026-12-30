@@ -40,6 +40,7 @@ class PipelineResult:
         forecast_results: Dict of model name → predictions.
         evaluation_results: Dict of model name → metrics dict.
         pipeline_log: List of log messages from each stage.
+        completed_stages: Ordered stages completed by run(), kept in memory.
     """
 
     validation: dict[str, Any] = field(default_factory=dict)
@@ -51,6 +52,7 @@ class PipelineResult:
     evaluation_results: dict[str, Any] = field(default_factory=dict)
     evaluated_observations: int = 0
     pipeline_log: list[str] = field(default_factory=list)
+    completed_stages: list[str] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
         """Convert all results to a JSON-serializable dict."""
@@ -311,9 +313,13 @@ class MultiTimePipeline:
         self.result = PipelineResult()
 
         self.validate(y_train)
+        self.result.completed_stages.append("validate")
         self.describe(y_train)
+        self.result.completed_stages.append("describe")
         self.test(y_train)
+        self.result.completed_stages.append("test")
         y_transformed = self.transform(y_train)
+        self.result.completed_stages.append("transform")
         predictions = self.forecast(y_transformed, y_test)
 
         if self._transform_pipeline is not None:
@@ -321,8 +327,18 @@ class MultiTimePipeline:
             self.result.forecast_results = {k: v.to_dict() for k, v in predictions.items()}
             self._log("TRANSFORM", "Inverse-transformed forecasts to the original target scale")
 
+        # Model and metric failures are logged and can leave a stage without output.
+        if any(not series.empty for series in predictions.values()):
+            self.result.completed_stages.append("forecast")
+
         if y_test is not None and predictions:
-            self.evaluate(y_test, predictions, y_train=y_train)
+            evaluations = self.evaluate(y_test, predictions, y_train=y_train)
+            if any(
+                np.isfinite(value)
+                for metrics in evaluations.values()
+                for value in metrics.values()
+            ):
+                self.result.completed_stages.append("evaluate")
 
         if self.config.output_dir:
             output_path = Path(self.config.output_dir) / "pipeline_results.json"

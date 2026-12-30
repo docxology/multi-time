@@ -58,8 +58,9 @@ result.save("output/pipeline_results.json")
 | `forecast_results` | `dict` | Model → predictions |
 | `evaluation_results` | `dict` | Model → metrics |
 | `evaluated_observations` | `int` | Number of held-out observations evaluated |
-| `pipeline_log` | `list[str]` | Timestamped log entries |
+| `pipeline_log` | `list[str]` | Stage and model messages |
+| `completed_stages` | `list[str]` | Ordered stages completed by `run()`, kept in memory for the CLI summary |
 
 ## Related Tests
 
-- `tests/pipeline/test_pipeline.py` — 11 tests
+- `tests/pipeline/test_pipeline.py` — stage outputs, completion and transformed forecast evaluation

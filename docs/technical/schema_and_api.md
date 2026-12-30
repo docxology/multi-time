@@ -98,8 +98,10 @@ Required: first column parseable as datetime. At least one numeric column.
 }
 ```
 
-`PipelineResult.forecast_results` is available in memory. The current
-`to_dict()` and `save()` methods serialize the summary and evaluation metrics.
+`PipelineResult.forecast_results` and `completed_stages` stay in memory.
+`to_dict()` and `save()` serialize the summary, evaluation metrics and log
+shown above. The pipeline CLI writes the length of `completed_stages` as
+`stages_completed` in the separate `pipeline_summary.json` file.
 
 ## Extension Points
 

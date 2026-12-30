@@ -434,6 +434,8 @@ def main() -> int:
     # ── 10. EXPORT ──────────────────────────────────────────────────────────────
     report = {
         "generator": gen_type,
+        "seed": gen_kwargs["seed"],
+        "holdout_size": len(y_test),
         "n_observations": len(data),
         "validation": val.to_dict(),
         "frequency": {k: str(v) for k, v in freq_info.items()},
