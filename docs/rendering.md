@@ -16,8 +16,8 @@ The command runs the fixed seed-42 daily example with a headless plotting
 backend. It keeps the synthetic CSV and diagnostic plots under `output/demo/`
 and stages `output/reports/software-demo.json`, `output/figures/holdout.png`,
 and `output/figures/figure_registry.json` for the renderer. The report supplies
-the quoted values and the registry binds the manuscript label to the forecast
-plot. You can use `--output-dir` to inspect a separate replay. The render
+the generator seed, actual holdout size and unrounded forecast scores.
+The registry binds the manuscript label to the forecast plot. You can use `--output-dir` to inspect a separate replay. The render
 steps below use the default `output/` tree, which is ignored by Git.
 
 ## Render and validate

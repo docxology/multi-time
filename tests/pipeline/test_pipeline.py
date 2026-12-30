@@ -102,6 +102,21 @@ class TestMultiTimePipeline:
         result = pipeline.run(train, test)
         assert isinstance(result, PipelineResult)
 
+    def test_failed_forecast_and_unavailable_metrics_do_not_count(self, daily_series):
+        config = MultiTimeConfig(
+            models=["unknown_model"], forecast_horizon=5, metrics=["unknown_metric"], output_dir=""
+        )
+        pipeline = MultiTimePipeline(config=config)
+        train, test = daily_series.iloc[:-5], daily_series.iloc[-5:]
+        first = pipeline.run(train, test)
+        assert first.completed_stages == ["validate", "describe", "test", "transform"]
+
+        config.models = ["naive"]
+        second = pipeline.run(train, test)
+        assert np.isnan(second.evaluation_results["naive"]["unknown_metric"])
+        assert second.completed_stages == [*first.completed_stages, "forecast"]
+        assert "completed_stages" not in second.to_dict()
+
     def test_pipeline_log_populated(self, daily_series):
         config = MultiTimeConfig(models=["naive"], forecast_horizon=3, output_dir="")
         pipeline = MultiTimePipeline(config=config)

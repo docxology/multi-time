@@ -7,7 +7,7 @@
 | Symbol | Type | Description |
 | --- | --- | --- |
 | `compute_descriptive_stats` | `(pd.Series) → dict` | mean, std, skew, kurtosis, percentiles |
-| `compute_acf_pacf` | `(pd.Series, nlags) → dict` | ACF + PACF values |
+| `compute_acf_pacf` | `(data, nlags=40, alpha=0.05) → dict` | ACF and PACF values, intervals and significant lags |
 | `compute_rolling_stats` | `(pd.Series, window) → dict` | Rolling mean, std, min, max |
 | `compute_seasonal_decomposition` | `(pd.Series, period) → dict` | STL decomposition |
 | `summarize_series` | `(pd.Series, nlags, rolling_window) → dict` | All-in-one summary |

@@ -56,6 +56,7 @@ def test_test_size_covers_full_holdout_and_renders_plots(tmp_path):
     assert completed.returncode == 0, completed.stderr
 
     summary = json.loads((out_dir / "pipeline_summary.json").read_text())
+    assert summary["stages_completed"] == 6
     assert summary["requested_holdout_size"] == 20
     assert summary["forecast_horizon"] == 20
     assert summary["evaluated_observations"] == 20
@@ -63,6 +64,20 @@ def test_test_size_covers_full_holdout_and_renders_plots(tmp_path):
 
     assert (out_dir / "forecast.png").exists()
     assert (out_dir / "model_comparison.png").exists()
+
+
+def test_summary_counts_forecasting_once_without_holdout(tmp_path: Path) -> None:
+    csv_path, config_path = _write_inputs(tmp_path)
+    config_path.write_text("models: [naive, unknown_model]\n", encoding="utf-8")
+    out_dir = tmp_path / "out"
+
+    completed = _run(csv_path, config_path, out_dir, "--no-plots")
+
+    assert completed.returncode == 0, completed.stderr
+    summary = json.loads((out_dir / "pipeline_summary.json").read_text())
+    assert any("unknown_model" in entry for entry in summary["log"])
+    assert summary["stages_completed"] == 5
+    assert summary["models_evaluated"] == []
 
 
 def test_invalid_test_size_is_rejected(tmp_path):

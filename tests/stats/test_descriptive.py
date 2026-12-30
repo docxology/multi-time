@@ -70,6 +70,32 @@ class TestACFPACF:
         assert isinstance(result["significant_acf_lags"], list)
         assert isinstance(result["significant_pacf_lags"], list)
 
+    def test_significant_lags_follow_alpha(self) -> None:
+        # For this ramp the lag-one ACF is 0.75. Both lag-one estimates lie
+        # between the 95% and 99.9% critical widths, including adjusted PACF.
+        series = pd.Series(np.arange(12.0))
+        standard = compute_acf_pacf(series, nlags=1)
+        strict = compute_acf_pacf(series, nlags=1, alpha=0.001)
+        for kind in ("acf", "pacf"):
+            assert standard[f"significant_{kind}_lags"] == [1]
+            assert strict[f"significant_{kind}_lags"] == []
+            lower, upper = strict[f"{kind}_ci"][1]
+            assert lower < 0 < upper
+
+    def test_bartlett_interval_includes_zero_at_lag_three(self) -> None:
+        series = pd.Series(np.arange(20.0))
+        result = compute_acf_pacf(series, nlags=3)
+        assert result["acf_values"][3] > 1.96 / np.sqrt(len(series))
+        lower, upper = result["acf_ci"][3]
+        assert lower < 0 < upper
+        assert 3 not in result["significant_acf_lags"]
+
+    def test_intervals_below_zero_mark_negative_correlations(self) -> None:
+        result = compute_acf_pacf(pd.Series(np.tile([1.0, -1.0], 6)), nlags=1)
+        for kind in ("acf", "pacf"):
+            assert result[f"{kind}_ci"][1][1] < 0
+            assert result[f"significant_{kind}_lags"] == [1]
+
     def test_short_series_adjusts_nlags(self, short_series):
         result = compute_acf_pacf(short_series, nlags=40)
         assert result["nlags"] < 40

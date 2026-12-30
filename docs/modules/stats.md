@@ -21,6 +21,12 @@
 
 All tests return this structure: `test_name`, `statistic`, `p_value`, `is_significant`, `alpha`, `interpretation`, `details`.
 
+### `compute_acf_pacf(data, nlags=40, alpha=0.05) → dict`
+
+The significant lag lists exclude lag zero. A positive lag appears only
+when its individual confidence interval excludes zero. Autocorrelations
+can have different interval widths at different lags.
+
 ### `summarize_series(data, nlags, rolling_window) → dict`
 
 Comprehensive summary combining descriptive stats, ACF/PACF, rolling statistics, and seasonality info into a single dict.

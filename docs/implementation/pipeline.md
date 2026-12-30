@@ -23,7 +23,9 @@ validate → describe → test → transform → forecast → evaluate
 6. **Evaluate** — `evaluate_forecast()` against test set
 
 The in-memory result includes `forecast_results` as a mapping from model
-name to indexed predictions represented by dictionaries. See the
+name to indexed predictions represented by dictionaries. The ordered
+`completed_stages` list records which stages succeeded during `run()`.
+Both fields stay in memory. See the
 [serialized result schema](../technical/schema_and_api.md#pipelineresult).
 
 ## Usage
