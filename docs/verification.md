@@ -43,3 +43,11 @@ python scripts/check_manuscript.py --root . --check-render
 - The repository test gates above cover the domain code and fixtures described in the linked guides.
 
 Record exact command output when changing results, figures, or manuscript claims. Passing these checks establishes the documented structural and test properties; it is not a claim of scientific review.
+
+## Public repository metadata
+
+Run `python -m pytest -q tests/test_public_metadata.py` in the development
+environment. The test reads both TOML files in `.docxology/`. The manifest
+uses the public repository name for both identifiers and leaves attribution
+empty. The plain lock has no recipients or sealed files. Review any new
+fields or files for public disclosure before extending these checks.

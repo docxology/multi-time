@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- Add a public repository manifest and a test that checks for accidental attribution or private file references.
+
 ## [2026.12.29] (planned)
 
 ### Changed
