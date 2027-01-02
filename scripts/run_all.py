@@ -157,7 +157,7 @@ def parse_args() -> argparse.Namespace:
         "--skip", nargs="*", default=[],
         help=f"Scripts to skip: {list(SCRIPTS.keys())}",
     )
-    parser.add_argument("--only", nargs="*", help="Run only these scripts")
+    parser.add_argument("--only", nargs="+", choices=tuple(SCRIPTS), help="Run only these scripts")
     parser.add_argument("--dry-run", action="store_true", help="Print commands without running")
     return parser.parse_args()
 
@@ -258,7 +258,7 @@ def main() -> int:
 
     # Determine which scripts to run
     if args.only:
-        script_names = [s for s in args.only if s in SCRIPTS]
+        script_names = args.only
     else:
         script_names = [s for s in SCRIPTS if s not in args.skip]
 
