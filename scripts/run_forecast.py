@@ -132,7 +132,11 @@ def main() -> int:
                 continue
             inferred = pd.infer_freq(reference)
             if inferred:
-                series.index = pd.DatetimeIndex(series.index, freq=inferred)
+                try:
+                    series.index = pd.DatetimeIndex(series.index, freq=inferred)
+                except ValueError:
+                    # Pandas may infer a pattern that the split does not conform to.
+                    continue
                 logger.info("Set index freq to '%s'", inferred)
 
     # Determine model list
