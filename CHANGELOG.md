@@ -10,6 +10,7 @@ All notable changes to this project are documented here.
 
 ### Fixed
 
+- Reject empty or unknown script selections passed to `run_all.py --only` before creating output (#59).
 - Record the generator seed and measured holdout size in the synthetic example report.
 - Derive significant ACF and PACF lags from their individual confidence intervals (#55).
 - Count completed pipeline stages independently of model and diagnostic messages (#54).
