@@ -50,6 +50,49 @@ def test_test_size_forecasts_full_holdout(tmp_path):
     assert report["models"]["naive"]["mae"] == pytest.approx(10.5)
 
 
+@pytest.mark.parametrize("test_size", [1, 2])
+def test_short_datetime_holdout_is_fully_evaluated(tmp_path, test_size):
+    csv_path = _write_input(tmp_path, "series.csv", np.arange(12, dtype=float))
+    out_dir = tmp_path / "out"
+
+    completed = _run(
+        "-i", str(csv_path), "--model", "naive", "--test-size", str(test_size),
+        "--no-plots", "-o", str(out_dir),
+    )
+
+    assert completed.returncode == 0, completed.stderr
+    report = json.loads((out_dir / "forecast_results.json").read_text())
+    assert report["requested_holdout_size"] == test_size
+    assert report["forecast_horizon"] == test_size
+    assert report["evaluated_observations"] == test_size
+    assert len(report["predictions"]["naive"]) == test_size
+    assert report["models"]["naive"]["mae"] == pytest.approx((test_size + 1) / 2)
+
+
+def test_short_irregular_holdout_keeps_matching_dates(tmp_path):
+    csv_path = tmp_path / "series.csv"
+    csv_path.write_text(
+        "date,value\n"
+        "2023-01-02 09:00,0\n"
+        "2023-01-02 10:00,1\n"
+        "2023-01-02 11:00,2\n"
+        "2023-01-02 12:00,3\n"
+        "2023-01-03 05:00,4\n",
+        encoding="utf-8",
+    )
+    out_dir = tmp_path / "out"
+
+    completed = _run(
+        "-i", str(csv_path), "--model", "naive", "--test-size", "2",
+        "--no-plots", "-o", str(out_dir),
+    )
+
+    assert completed.returncode == 0, completed.stderr
+    report = json.loads((out_dir / "forecast_results.json").read_text())
+    assert report["forecast_horizon"] == 2
+    assert report["evaluated_observations"] == 1
+
+
 @pytest.mark.parametrize("test_size", ["0", "-5", "50"])
 def test_invalid_test_size_is_rejected(tmp_path, test_size):
     csv_path = _write_input(tmp_path, "series.csv", np.arange(50, dtype=float))
