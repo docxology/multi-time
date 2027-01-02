@@ -136,7 +136,10 @@ def main() -> int:
                 continue
             if short_split:
                 # Confirm the full cadence before applying it to a short split.
-                expected = pd.date_range(reference[0], periods=len(reference), freq=inferred)
+                try:
+                    expected = pd.date_range(reference[0], periods=len(reference), freq=inferred)
+                except (pd.errors.OutOfBoundsDatetime, OverflowError):
+                    continue
                 if not reference.equals(expected):
                     continue
             series.index = pd.DatetimeIndex(series.index, freq=inferred)

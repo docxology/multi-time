@@ -10,6 +10,7 @@ All notable changes to this project are documented here.
 
 ### Fixed
 
+- Preserve valid dated holdouts when the inferred cadence exceeds pandas’ datetime range (#64).
 - Evaluate one- and two-row dated forecast holdouts without a frequency-inference error (#62).
 - Reject empty or unknown script selections passed to `run_all.py --only` before creating output (#59).
 - Record the generator seed and measured holdout size in the synthetic example report.

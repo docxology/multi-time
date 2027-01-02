@@ -69,16 +69,18 @@ def test_short_datetime_holdout_is_fully_evaluated(tmp_path, test_size):
     assert report["models"]["naive"]["mae"] == pytest.approx((test_size + 1) / 2)
 
 
-def test_short_irregular_holdout_keeps_matching_dates(tmp_path):
+@pytest.mark.parametrize(
+    ("start", "periods", "last"),
+    [
+        ("2023-01-02 09:00", 4, "2023-01-03 05:00"),
+        ("2262-04-10 00:00:00.000000001", 20, "2262-04-11 12:00:00.000000001"),
+    ],
+)
+def test_short_irregular_holdout_keeps_matching_dates(tmp_path, start, periods, last):
     csv_path = tmp_path / "series.csv"
-    csv_path.write_text(
-        "date,value\n"
-        "2023-01-02 09:00,0\n"
-        "2023-01-02 10:00,1\n"
-        "2023-01-02 11:00,2\n"
-        "2023-01-02 12:00,3\n"
-        "2023-01-03 05:00,4\n",
-        encoding="utf-8",
+    dates = pd.date_range(start, periods=periods, freq="h").append(pd.DatetimeIndex([last]))
+    pd.DataFrame({"date": dates, "value": np.arange(len(dates), dtype=float)}).to_csv(
+        csv_path, index=False
     )
     out_dir = tmp_path / "out"
 
