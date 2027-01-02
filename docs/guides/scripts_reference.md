@@ -17,9 +17,11 @@ uv run python scripts/run_all.py --only synthetic multi_series --dry-run # Previ
 uv run python scripts/run_all.py -o output --log-level DEBUG
 ```
 
-`--only` uses the listed order and does not insert dependencies. Include
-`synthetic` before `validation`, `descriptive`, `analysis`, `forecast`, or
-`pipeline` when the expected synthetic CSV is absent.
+`--only` requires at least one recognized script name. An unknown name
+causes a usage error before any output is created. The selected scripts
+run in the listed order without adding dependencies. Include `synthetic`
+before `validation`, `descriptive`, `analysis`, `forecast`, or `pipeline`
+when the expected synthetic CSV is absent.
 
 `--dry-run` writes the report and creates selected output directories
 without launching child commands. When a selected dependency has only
