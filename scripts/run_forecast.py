@@ -126,7 +126,11 @@ def main() -> int:
             and isinstance(series.index, pd.DatetimeIndex)
             and series.index.freq is None
         ):
-            inferred = pd.infer_freq(series.index)
+            # A one- or two-row split cannot establish a cadence on its own.
+            reference = series.index if len(series) >= 3 else data.index
+            if not isinstance(reference, pd.DatetimeIndex) or len(reference) < 3:
+                continue
+            inferred = pd.infer_freq(reference)
             if inferred:
                 series.index = pd.DatetimeIndex(series.index, freq=inferred)
                 logger.info("Set index freq to '%s'", inferred)

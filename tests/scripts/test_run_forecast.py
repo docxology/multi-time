@@ -50,6 +50,25 @@ def test_test_size_forecasts_full_holdout(tmp_path):
     assert report["models"]["naive"]["mae"] == pytest.approx(10.5)
 
 
+@pytest.mark.parametrize("test_size", [1, 2])
+def test_short_datetime_holdout_is_fully_evaluated(tmp_path, test_size):
+    csv_path = _write_input(tmp_path, "series.csv", np.arange(12, dtype=float))
+    out_dir = tmp_path / "out"
+
+    completed = _run(
+        "-i", str(csv_path), "--model", "naive", "--test-size", str(test_size),
+        "--no-plots", "-o", str(out_dir),
+    )
+
+    assert completed.returncode == 0, completed.stderr
+    report = json.loads((out_dir / "forecast_results.json").read_text())
+    assert report["requested_holdout_size"] == test_size
+    assert report["forecast_horizon"] == test_size
+    assert report["evaluated_observations"] == test_size
+    assert len(report["predictions"]["naive"]) == test_size
+    assert report["models"]["naive"]["mae"] == pytest.approx((test_size + 1) / 2)
+
+
 @pytest.mark.parametrize("test_size", ["0", "-5", "50"])
 def test_invalid_test_size_is_rejected(tmp_path, test_size):
     csv_path = _write_input(tmp_path, "series.csv", np.arange(50, dtype=float))
