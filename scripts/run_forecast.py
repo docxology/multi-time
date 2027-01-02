@@ -127,17 +127,20 @@ def main() -> int:
             and series.index.freq is None
         ):
             # A one- or two-row split cannot establish a cadence on its own.
-            reference = series.index if len(series) >= 3 else data.index
+            short_split = len(series) < 3
+            reference = data.index if short_split else series.index
             if not isinstance(reference, pd.DatetimeIndex) or len(reference) < 3:
                 continue
             inferred = pd.infer_freq(reference)
-            if inferred:
-                try:
-                    series.index = pd.DatetimeIndex(series.index, freq=inferred)
-                except ValueError:
-                    # Pandas may infer a pattern that the split does not conform to.
+            if not inferred:
+                continue
+            if short_split:
+                # Confirm the full cadence before applying it to a short split.
+                expected = pd.date_range(reference[0], periods=len(reference), freq=inferred)
+                if not reference.equals(expected):
                     continue
-                logger.info("Set index freq to '%s'", inferred)
+            series.index = pd.DatetimeIndex(series.index, freq=inferred)
+            logger.info("Set index freq to '%s'", inferred)
 
     # Determine model list
     model_names: list[str] = []
